@@ -79,7 +79,6 @@ import kotlinx.coroutines.flow.debounce
 import me.kavishdevar.librepods.R
 import me.kavishdevar.librepods.data.app.ColorStyle
 import me.kavishdevar.librepods.data.app.Design
-import me.kavishdevar.librepods.data.app.DesignSystem
 import me.kavishdevar.librepods.presentation.components.primitives.StyledButton
 import me.kavishdevar.librepods.presentation.components.primitives.StyledList
 import me.kavishdevar.librepods.presentation.components.primitives.StyledScaffold
@@ -686,31 +685,11 @@ fun EqualizerCard(
     }
 }
 
-@Preview(name = "Apple")
-@Composable
-fun EqualizerScreenPreviewApple() {
-    LibrePodsTheme(
-        design = Design(
-            system = DesignSystem.Apple,
-        )
-    ) {
-        val state = remember { mutableStateOf(AppleUiState()) }
-
-        EqualizerScreen(
-            uiState = state.value,
-            navigateBack = null,
-            setCustomEqEnabled = { state.value = state.value.copy(state = state.value.state.copy(customEq = state.value.state.customEq.copy(state = if (it) 2 else 1))) },
-            setCustomEq = {low, mid, high -> state.value = state.value.copy(state = state.value.state.copy(customEq = state.value.state.customEq.copy(low = low, mid = mid, high = high)))}
-        )
-    }
-}
-
 @Preview(name = "Material")
 @Composable
 fun EqualizerScreenPreviewMaterial() {
     LibrePodsTheme(
         design = Design(
-            system = DesignSystem.Material
         )
     ) {
         val state = remember { mutableStateOf(AppleUiState()) }

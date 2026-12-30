@@ -77,7 +77,7 @@ android {
     compileSdk = 37
 
     defaultConfig {
-        applicationId = "me.kavishdevar.librepods"
+        applicationId = "io.github.heycastawhat.tap"
         targetSdk = 37
         versionCode = appVersionCode
         versionName = appVersionName
@@ -141,6 +141,15 @@ android {
             version = "3.22.1"
         }
     }
+    testOptions {
+        unitTests {
+            isIncludeAndroidResources = true
+            all {
+                it.maxHeapSize = "2g"
+                it.systemProperty("roborazzi.test.record", "true")
+            }
+        }
+    }
     lint {
         checkDependencies = false
         checkGeneratedSources = false
@@ -198,6 +207,9 @@ dependencies {
 //    compileOnly(files("../../../framework-classes.jar"))
     implementation(libs.androidx.healthconnect.client)
     implementation(libs.materialKolor.material3)
+    testImplementation(libs.junit)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.roborazzi.compose)
 }
 
 aboutLibraries {
@@ -225,7 +237,7 @@ tasks.register<Copy>("collectReleaseArtifacts") {
         include("*.apk")
         rename(
             ".*\\.apk",
-            "LibrePods-FOSS-v${appVersionName}-${appVersionCode}-release.apk"
+            "Tap-FOSS-v${appVersionName}-${appVersionCode}-release.apk"
         )
     }
 
@@ -233,7 +245,7 @@ tasks.register<Copy>("collectReleaseArtifacts") {
         include("*.apk")
         rename(
             ".*\\.apk",
-            "LibrePods-FOSS-v${appVersionName}-${appVersionCode}-debug.apk"
+            "Tap-FOSS-v${appVersionName}-${appVersionCode}-debug.apk"
         )
     }
 

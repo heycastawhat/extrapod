@@ -5,7 +5,7 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class ProximityCardSettings(
     val width: Float = 1000f,
-    val height: Float = 800f,
+    val height: Float = 1000f,
 
     val borderRadius: Float = 78f,
     val borderWidth: Float = 0f,

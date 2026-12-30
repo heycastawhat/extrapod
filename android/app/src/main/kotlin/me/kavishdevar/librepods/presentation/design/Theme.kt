@@ -46,14 +46,10 @@ import me.kavishdevar.librepods.data.app.ColorStyle
 import me.kavishdevar.librepods.data.app.Design
 import me.kavishdevar.librepods.data.app.FontFamilyOption
 import me.kavishdevar.librepods.data.app.FontSettings
-import me.kavishdevar.librepods.data.app.IconStyle
 import me.kavishdevar.librepods.data.app.LibrePodsHazeBlurStyle
 import me.kavishdevar.librepods.presentation.design.typography.InterTypography
 import me.kavishdevar.librepods.presentation.design.typography.RobotoFlexExpressiveTypography
 import me.kavishdevar.librepods.presentation.design.typography.RobotoFlexTypography
-import me.kavishdevar.librepods.presentation.icons.AppleIcons
-import me.kavishdevar.librepods.presentation.icons.LocalIcons
-import me.kavishdevar.librepods.presentation.icons.MaterialIcons
 
 val ColorScheme.sectionHeader: Color
     get() = onBackground.copy(alpha = 0.6f)
@@ -114,10 +110,6 @@ fun LibrePodsTheme(
     CompositionLocalProvider(
         LocalDesign provides design,
         LocalAccessibilitySettings provides accessibilitySettings,
-        LocalIcons provides when (design.iconStyle) {
-            IconStyle.Material -> MaterialIcons
-            IconStyle.Apple -> AppleIcons
-        },
         LocalGlassAccessibilitySettings provides GlassAccessibilitySettings(
             reduceTransparency = accessibilitySettings.reduceTransparency,
             increaseContrast = accessibilitySettings.increaseContrast,

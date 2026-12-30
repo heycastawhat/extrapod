@@ -88,16 +88,12 @@ import me.kavishdevar.librepods.core.data.apple.BuddyState
 import me.kavishdevar.librepods.core.utils.HeadTracking
 import me.kavishdevar.librepods.core.utils.PostureTracker
 import me.kavishdevar.librepods.data.app.ColorStyle
-import me.kavishdevar.librepods.data.app.DesignSystem
 import me.kavishdevar.librepods.presentation.components.primitives.MaterialButtonStyle
 import me.kavishdevar.librepods.presentation.components.primitives.StyledButton
-import me.kavishdevar.librepods.presentation.components.primitives.StyledIconButton
 import me.kavishdevar.librepods.presentation.components.primitives.StyledScaffold
 import me.kavishdevar.librepods.presentation.components.primitives.StyledSlider
 import me.kavishdevar.librepods.presentation.components.primitives.StyledToggle
 import me.kavishdevar.librepods.presentation.design.LocalDesign
-import me.kavishdevar.librepods.presentation.design.sectionHeader
-import me.kavishdevar.librepods.presentation.icons.LocalIcons
 import me.kavishdevar.librepods.presentation.icons.MaterialIcons
 import me.kavishdevar.librepods.presentation.utils.LocalDebugMode
 import me.kavishdevar.librepods.presentation.viewmodel.AppleViewModel
@@ -142,35 +138,20 @@ fun HeadTrackingScreen(
         navigateBack = navigateBack,
         actionButtons = listOf(
             { hazeInput ->
-                if (design.system == DesignSystem.Material) {
-                    FilledTonalIconToggleButton(
-                        checked = state.headTrackingState == BuddyState.ACTIVE,
-                        onCheckedChange = { if (it) viewModel.startHeadTracking() else viewModel.stopHeadTracking() },
-                        modifier = Modifier
-                            .minimumInteractiveComponentSize()
-                            .size(IconButtonDefaults.mediumContainerSize(IconButtonDefaults.IconButtonWidthOption.Uniform)),
-                        shape = IconButtonDefaults.mediumRoundShape,
-                        enabled = state.headTrackingState != BuddyState.WAITING
-                    ) {
-                        Icon(
-                            imageVector = if (state.headTrackingState == BuddyState.ACTIVE) MaterialIcons.Pause else Icons.Default.PlayArrow,
-                            contentDescription = "Play/Pause",
-                            modifier = Modifier.size(IconButtonDefaults.mediumIconSize),
-                        )
-                    }
-                } else {
-                    StyledIconButton(
-                        onClick = if (state.headTrackingState != BuddyState.ACTIVE) viewModel::startHeadTracking else viewModel::stopHeadTracking,
-                        hazeInput = hazeInput,
-                        enabled = state.headTrackingState != BuddyState.WAITING
-                    ) {
-                        Icon(
-                            imageVector = if (state.headTrackingState == BuddyState.ACTIVE) LocalIcons.current.Pause else LocalIcons.current.Play,
-                            contentDescription = "Play/Pause",
-                            modifier = Modifier.size(16.dp),
-                            tint = MaterialTheme.colorScheme.onBackground
-                        )
-                    }
+                FilledTonalIconToggleButton(
+                    checked = state.headTrackingState == BuddyState.ACTIVE,
+                    onCheckedChange = { if (it) viewModel.startHeadTracking() else viewModel.stopHeadTracking() },
+                    modifier = Modifier
+                        .minimumInteractiveComponentSize()
+                        .size(IconButtonDefaults.mediumContainerSize(IconButtonDefaults.IconButtonWidthOption.Uniform)),
+                    shape = IconButtonDefaults.mediumRoundShape,
+                    enabled = state.headTrackingState != BuddyState.WAITING
+                ) {
+                    Icon(
+                        imageVector = if (state.headTrackingState == BuddyState.ACTIVE) MaterialIcons.Pause else Icons.Default.PlayArrow,
+                        contentDescription = "Play/Pause",
+                        modifier = Modifier.size(IconButtonDefaults.mediumIconSize),
+                    )
                 }
             }
         )
@@ -392,12 +373,12 @@ private fun PitchYawRatePlot() {
                 .padding(horizontal = 16.dp)
                 .padding(
                     top = 4.dp,
-                    bottom = if (design.system == DesignSystem.Material) 12.dp else 4.dp
+                    bottom = 12.dp
                 )
         ) {
             Text(
                 text = stringResource(R.string.angular_velocity),
-                color = if (design.system == DesignSystem.Material) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.sectionHeader,
+                color = MaterialTheme.colorScheme.primary,
                 style = MaterialTheme.typography.labelMediumEmphasized
             )
         }
@@ -406,7 +387,7 @@ private fun PitchYawRatePlot() {
                 .fillMaxWidth()
                 .height(240.dp),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
-            shape = RoundedCornerShape(if (design.system == DesignSystem.Material) 16.dp else 28.dp)
+            shape = RoundedCornerShape(16.dp)
         ) {
             Column(
                 modifier = Modifier
@@ -534,7 +515,7 @@ private fun QuaternionVisualizer() {
             .fillMaxWidth()
             .height(230.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh),
-        shape = RoundedCornerShape(if (design.system == DesignSystem.Material) 16.dp else 28.dp)
+        shape = RoundedCornerShape(16.dp)
     ) {
         Row(
             modifier = Modifier

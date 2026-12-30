@@ -109,8 +109,6 @@ class NoiseControlWidgetConfigurationActivity: ComponentActivity() {
 
             LibrePodsTheme(
                 design = Design(
-                    system = settings.designSystem,
-                    iconStyle = settings.iconStyle
                 ),
                 darkTheme = darkTheme
             ) {
@@ -139,6 +137,7 @@ class NoiseControlWidgetConfigurationActivity: ComponentActivity() {
                                     putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
                                 }
                                 setResult(RESULT_OK, resultValue)
+                                service?.updateWidgets()
                                 finish()
                             },
                             onCancelClicked = {
@@ -147,7 +146,7 @@ class NoiseControlWidgetConfigurationActivity: ComponentActivity() {
                         )
                     } ?: run {
                         Text(
-                            text = "Service not available. Please ensure LibrePods is running and try again.",
+                            text = "Service not available. Please ensure Tap is running and try again.",
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurface
                         )

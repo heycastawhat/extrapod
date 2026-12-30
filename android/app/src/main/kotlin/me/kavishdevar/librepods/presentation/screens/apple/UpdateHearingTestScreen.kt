@@ -19,9 +19,7 @@
 package me.kavishdevar.librepods.presentation.screens.apple
 
 import android.util.Log
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -29,7 +27,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -61,7 +58,6 @@ import me.kavishdevar.librepods.core.bluetooth.att.types.HearingAidSettings
 import me.kavishdevar.librepods.core.bluetooth.att.types.parseHearingAidSettingsResponse
 import me.kavishdevar.librepods.core.bluetooth.att.types.sendHearingAidSettings
 import me.kavishdevar.librepods.data.app.Design
-import me.kavishdevar.librepods.data.app.DesignSystem
 import me.kavishdevar.librepods.presentation.components.primitives.StyledScaffold
 import me.kavishdevar.librepods.presentation.design.LibrePodsTheme
 import me.kavishdevar.librepods.presentation.viewmodel.AppleUiState
@@ -281,7 +277,6 @@ fun UpdateHearingTestScreen(
 fun UpdateHearingTestScreenPreviewApple() {
     LibrePodsTheme(
         design = Design(
-            system = DesignSystem.Apple
         )
     ) {
         UpdateHearingTestScreen(
@@ -297,7 +292,6 @@ fun UpdateHearingTestScreenPreviewApple() {
 fun UpdateHearingTestScreenPreviewMaterial() {
     LibrePodsTheme(
         design = Design(
-            system = DesignSystem.Material
         )
     ) {
         UpdateHearingTestScreen(

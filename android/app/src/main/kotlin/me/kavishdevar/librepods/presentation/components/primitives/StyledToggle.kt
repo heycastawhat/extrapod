@@ -19,11 +19,7 @@
 package me.kavishdevar.librepods.presentation.components.primitives
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
-import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -31,7 +27,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.ListItemColors
 import androidx.compose.material3.ListItemDefaults
@@ -49,19 +44,13 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
-import kotlinx.coroutines.launch
 import me.kavishdevar.librepods.data.app.Design
-import me.kavishdevar.librepods.data.app.DesignSystem
 import me.kavishdevar.librepods.presentation.design.LibrePodsTheme
 import me.kavishdevar.librepods.presentation.design.LocalAccessibilitySettings
 import me.kavishdevar.librepods.presentation.design.LocalDesign
-import me.kavishdevar.librepods.presentation.design.sectionHeader
 import me.kavishdevar.librepods.presentation.icons.LocalIcons
 
 @Composable
@@ -84,61 +73,38 @@ fun StyledToggle(
     )
 ) {
     val design = LocalDesign.current
-    val m3eEnabled = design.system == DesignSystem.Material
 
     Column(modifier = Modifier.padding(vertical = 12.dp)) {
         title?.let {
             Text(
                 text = it,
-                color = if (m3eEnabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.sectionHeader,
+                color = MaterialTheme.colorScheme.primary,
                 style = MaterialTheme.typography.bodyMediumEmphasized,
                 modifier = Modifier
                     .padding(horizontal = 16.dp)
-                    .padding(top = 4.dp, bottom = if (m3eEnabled) 12.dp else 4.dp)
+                    .padding(top = 4.dp, bottom = 12.dp)
             )
         }
         Column(
             modifier = modifier
                 .fillMaxWidth()
                 .background(
-                    if (m3eEnabled) if (header) MaterialTheme.colorScheme.primaryContainer else Color.Transparent else MaterialTheme.colorScheme.surfaceContainerHigh,
-                    RoundedCornerShape(if (m3eEnabled) (if (header) 64.dp else 16.dp) else 28.dp)
+                    if (header) MaterialTheme.colorScheme.primaryContainer else Color.Transparent,
+                    RoundedCornerShape(if (header) 64.dp else 16.dp)
                 )
-                .clip(RoundedCornerShape(if (m3eEnabled) (if (header) 64.dp else 16.dp) else 28.dp))
+                .clip(RoundedCornerShape(if (header) 64.dp else 16.dp))
         ) {
-            if (m3eEnabled) {
-                StyledToggleContent(
-                    modifier = Modifier,
-                    label = label,
-                    description = description,
-                    checked = checked,
-                    enabled = enabled,
-                    onCheckedChange = onCheckedChange,
-                    index = 0,
-                    count = 1,
-                    header = header,
-                    colors = colors
-                )
-            } else {
-                StyledToggleContent(
-                    modifier = Modifier,
-                    label = label,
-                    checked = checked,
-                    enabled = enabled,
-                    onCheckedChange = onCheckedChange,
-                    index = 0,
-                    count = 1,
-                    colors = colors
-                )
-            }
-        }
-        if (description != null && !m3eEnabled) {
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                text = description,
-                style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
-                color = MaterialTheme.colorScheme.onBackground.copy(0.6f),
-                modifier = Modifier.padding(horizontal = 16.dp)
+            StyledToggleContent(
+                modifier = Modifier,
+                label = label,
+                description = description,
+                checked = checked,
+                enabled = enabled,
+                onCheckedChange = onCheckedChange,
+                index = 0,
+                count = 1,
+                header = header,
+                colors = colors
             )
         }
     }
@@ -200,163 +166,88 @@ private fun StyledToggleContent(
     val haptics = LocalHapticFeedback.current
     val scope = rememberCoroutineScope()
 
-    val m3eEnabled = design.system == DesignSystem.Material
 
-    if (m3eEnabled) {
-        val defaultShape = when {
-            count == 1 -> RoundedCornerShape(24.dp)
+    val defaultShape = when {
+        count == 1 -> RoundedCornerShape(24.dp)
 
-            index == 0 -> RoundedCornerShape(
-                topStart = 24.dp,
-                topEnd = 24.dp,
-                bottomStart = 8.dp,
-                bottomEnd = 8.dp
-            )
+        index == 0 -> RoundedCornerShape(
+            topStart = 24.dp,
+            topEnd = 24.dp,
+            bottomStart = 8.dp,
+            bottomEnd = 8.dp
+        )
 
-            index == count - 1 -> RoundedCornerShape(
-                topStart = 8.dp,
-                topEnd = 8.dp,
-                bottomStart = 24.dp,
-                bottomEnd = 24.dp
-            )
+        index == count - 1 -> RoundedCornerShape(
+            topStart = 8.dp,
+            topEnd = 8.dp,
+            bottomStart = 24.dp,
+            bottomEnd = 24.dp
+        )
 
-            else -> RoundedCornerShape(8.dp)
-        }
-        Column (modifier = modifier) {
-            SegmentedListItem(
-                shapes = ListItemDefaults.shapes().copy(
-                    shape = defaultShape,
-                    pressedShape = RoundedCornerShape(24.dp),
-                    selectedShape = RoundedCornerShape(24.dp),
-                    hoveredShape = RoundedCornerShape(24.dp),
-                ),
-                onClick = { onCheckedChange(!currentChecked) },
-                trailingContent = {
-                    Switch(
-                        checked = currentChecked,
-                        onCheckedChange = onCheckedChange,
-                        modifier = Modifier.padding(end = if (header) 8.dp else 0.dp),
-                        enabled = enabled,
-                        thumbContent = if (LocalAccessibilitySettings.current.differentiateWithoutColor) {
-                            {
-                                Icon(
-                                    imageVector = if (currentChecked) LocalIcons.current.Check else LocalIcons.current.Close,
-                                    contentDescription = null,
-                                    tint = if (currentChecked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface,
-                                    modifier = Modifier.size(16.dp)
-                                )
-                            }
-                        } else null
-                    )
-                },
-                supportingContent = description?.let {
-                    {
-                        Text(
-                            text = it,
-                            style = MaterialTheme.typography.bodySmall,
-                            modifier = Modifier
-                                .padding(
-                                    top = if (header) 2.dp else 4.dp,
-                                    bottom = if (header) 8.dp else 4.dp
-                                )
-                                .padding(horizontal = if (header) 8.dp else 0.dp),
-                            color = if (header && enabled) MaterialTheme.colorScheme.onPrimaryContainer else Color.Unspecified
-                        )
-                    }
-                },
-                content = {
+        else -> RoundedCornerShape(8.dp)
+    }
+    Column (modifier = modifier) {
+        SegmentedListItem(
+            shapes = ListItemDefaults.shapes().copy(
+                shape = defaultShape,
+                pressedShape = RoundedCornerShape(24.dp),
+                selectedShape = RoundedCornerShape(24.dp),
+                hoveredShape = RoundedCornerShape(24.dp),
+            ),
+            onClick = { onCheckedChange(!currentChecked) },
+            trailingContent = {
+                Switch(
+                    checked = currentChecked,
+                    onCheckedChange = onCheckedChange,
+                    modifier = Modifier.padding(end = if (header) 8.dp else 0.dp),
+                    enabled = enabled,
+                    thumbContent = if (LocalAccessibilitySettings.current.differentiateWithoutColor) {
+                        {
+                            Icon(
+                                imageVector = if (currentChecked) LocalIcons.current.Check else LocalIcons.current.Close,
+                                contentDescription = null,
+                                tint = if (currentChecked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surface,
+                                modifier = Modifier.size(16.dp)
+                            )
+                        }
+                    } else null
+                )
+            },
+            supportingContent = description?.let {
+                {
                     Text(
-                        text = label,
-                        style = MaterialTheme.typography.bodyMediumEmphasized,
+                        text = it,
+                        style = MaterialTheme.typography.bodySmall,
                         modifier = Modifier
                             .padding(
-                                top = if (header) 8.dp else 4.dp,
-                                bottom = if (header) 2.dp else 4.dp
+                                top = if (header) 2.dp else 4.dp,
+                                bottom = if (header) 8.dp else 4.dp
                             )
                             .padding(horizontal = if (header) 8.dp else 0.dp),
                         color = if (header && enabled) MaterialTheme.colorScheme.onPrimaryContainer else Color.Unspecified
                     )
-                },
-                enabled = enabled,
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.heightIn(min = 64.dp),
-                colors = colors
-            )
-            if (index+1 != count) {
-                Spacer(modifier = Modifier.height(2.dp))
-            }
-        }
-    } else {
-        val isPressed = remember { mutableStateOf(false) }
-        Column (modifier = modifier) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .background(
-                        shape = RoundedCornerShape(28.dp),
-                        color = if (isPressed.value) Color(0xFFE0E0E0) else Color.Transparent
-                    )
-                    .padding(16.dp)
-                    .pointerInput(Unit) {
-                        detectTapGestures(
-                            onPress = {
-                                isPressed.value = true
-                                tryAwaitRelease()
-                                isPressed.value = false
-                            }
-                        )
-                    }
-                    .clickable(
-                        indication = null,
-                        interactionSource = remember { MutableInteractionSource() }
-                    ) {
-                        if (enabled) {
-                            scope.launch { haptics.performHapticFeedback(if (!currentChecked) HapticFeedbackType.ToggleOn else HapticFeedbackType.ToggleOff) }
-                            onCheckedChange(!currentChecked)
-                        }
-                    },
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column(
-                    modifier = Modifier
-                        .weight(1f)
-                        .padding(end = 12.dp)
-                ) {
-                    Text(
-                        text = label,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onBackground,
-                    )
-
-                    if (description != null) {
-                        Spacer(modifier = Modifier.height(4.dp))
-                        Text(
-                            text = description,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onBackground.copy(0.8f)
-                        )
-                    }
                 }
-
-                StyledSwitch(
-                    checked = checked,
-                    enabled = enabled,
-                    onCheckedChange = {
-                        if (enabled) {
-                            onCheckedChange(it)
-                        }
-                    },
-                    backgroundColor = colors.containerColor
-                )
-            }
-            if (index+1 != count) {
-                HorizontalDivider(
-                    thickness = 1.dp,
-                    color = Color(0x40888888),
+            },
+            content = {
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.bodyMediumEmphasized,
                     modifier = Modifier
-                        .padding(start = 12.dp,end = 12.dp)
+                        .padding(
+                            top = if (header) 8.dp else 4.dp,
+                            bottom = if (header) 2.dp else 4.dp
+                        )
+                        .padding(horizontal = if (header) 8.dp else 0.dp),
+                    color = if (header && enabled) MaterialTheme.colorScheme.onPrimaryContainer else Color.Unspecified
                 )
-            }
+            },
+            enabled = enabled,
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.heightIn(min = 64.dp),
+            colors = colors
+        )
+        if (index+1 != count) {
+            Spacer(modifier = Modifier.height(2.dp))
         }
     }
 }
@@ -365,7 +256,7 @@ private fun StyledToggleContent(
 @Composable
 fun StyledToggleAppleListPreview() {
     val checked = remember { mutableStateOf(false) }
-    LibrePodsTheme(design = Design(system = DesignSystem.Apple)) {
+    LibrePodsTheme(design = Design()) {
         StyledList {
             styledToggle(
                 label = "Apple Styled List",
@@ -381,7 +272,7 @@ fun StyledToggleAppleListPreview() {
 @Composable
 fun StyledToggleApplePreview() {
     val checked = remember { mutableStateOf(false) }
-    LibrePodsTheme(design = Design(system = DesignSystem.Apple)) {
+    LibrePodsTheme(design = Design()) {
         StyledToggle(
             label = "Apple",
             description = "This is an example description for the styled toggle.",
@@ -395,7 +286,7 @@ fun StyledToggleApplePreview() {
 @Composable
 fun StyledToggleM3EListPreview() {
     val checked = remember { mutableStateOf(false) }
-    LibrePodsTheme(design = Design(system = DesignSystem.Material)) {
+    LibrePodsTheme(design = Design()) {
         StyledList {
             styledToggle(
                 label = "Apple Styled List",
@@ -411,7 +302,7 @@ fun StyledToggleM3EListPreview() {
 @Composable
 fun StyledToggleM3EPreview() {
     val checked = remember { mutableStateOf(false) }
-    LibrePodsTheme(design = Design(system = DesignSystem.Material)) {
+    LibrePodsTheme(design = Design()) {
         StyledToggle(
             label = "Material",
             description = "This is an example description for the styled toggle.",

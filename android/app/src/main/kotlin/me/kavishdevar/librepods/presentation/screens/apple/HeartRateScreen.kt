@@ -50,14 +50,12 @@ import kotlinx.coroutines.flow.debounce
 import me.kavishdevar.librepods.R
 import me.kavishdevar.librepods.core.data.apple.BuddyState
 import me.kavishdevar.librepods.core.devices.AppleSettings
-import me.kavishdevar.librepods.presentation.components.primitives.StyledIconButton
 import me.kavishdevar.librepods.presentation.components.primitives.StyledListItem
 import me.kavishdevar.librepods.presentation.components.primitives.StyledListItemOrientation
 import me.kavishdevar.librepods.presentation.components.primitives.StyledScaffold
 import me.kavishdevar.librepods.presentation.components.primitives.StyledSlider
 import me.kavishdevar.librepods.presentation.components.primitives.StyledToggle
 import me.kavishdevar.librepods.presentation.icons.LocalIcons
-import me.kavishdevar.librepods.data.app.DesignSystem
 import me.kavishdevar.librepods.presentation.design.LocalDesign
 import me.kavishdevar.librepods.presentation.viewmodel.AppleUiState
 import me.kavishdevar.librepods.presentation.viewmodel.AppleViewModel
@@ -110,40 +108,22 @@ fun HeartRateScreen(
                     BuddyState.WAITING -> LocalIcons.current.Circle
                     BuddyState.ACTIVE -> LocalIcons.current.Pause
                 }
-                if (design.system == DesignSystem.Material) {
-                    FilledTonalIconToggleButton(
-                        checked = state.hrmState == BuddyState.ACTIVE,
-                        onCheckedChange = { if (it) startHr() else stopHr() },
-                        modifier = Modifier
-                            .minimumInteractiveComponentSize()
-                            .size(IconButtonDefaults.mediumContainerSize(IconButtonDefaults.IconButtonWidthOption.Uniform)),
-                        shape = IconButtonDefaults.mediumRoundShape,
+                FilledTonalIconToggleButton(
+                    checked = state.hrmState == BuddyState.ACTIVE,
+                    onCheckedChange = { if (it) startHr() else stopHr() },
+                    modifier = Modifier
+                        .minimumInteractiveComponentSize()
+                        .size(IconButtonDefaults.mediumContainerSize(IconButtonDefaults.IconButtonWidthOption.Uniform)),
+                    shape = IconButtonDefaults.mediumRoundShape,
+                ) {
+                    AnimatedContent(
+                        icon
                     ) {
-                        AnimatedContent(
-                            icon
-                        ) {
-                            Icon(
-                                imageVector = it,
-                                contentDescription = "Start/Stop",
-                                modifier = Modifier.size(IconButtonDefaults.mediumIconSize),
-                            )
-                        }
-                    }
-                } else {
-                    StyledIconButton(
-                        onClick = { if (state.hrmState == BuddyState.INACTIVE) startHr() else stopHr() },
-                        hazeInput = hazeInput,
-                    ) {
-                        AnimatedContent(
-                            icon
-                        ) {
-                            Icon(
-                                imageVector = it,
-                                contentDescription = "Start/Stop",
-                                modifier = Modifier.size(16.dp),
-                                tint = MaterialTheme.colorScheme.onBackground
-                            )
-                        }
+                        Icon(
+                            imageVector = it,
+                            contentDescription = "Start/Stop",
+                            modifier = Modifier.size(IconButtonDefaults.mediumIconSize),
+                        )
                     }
                 }
             }

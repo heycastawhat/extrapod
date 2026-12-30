@@ -27,10 +27,8 @@ import androidx.compose.ui.tooling.preview.Wallpapers.GREEN_DOMINATED_EXAMPLE
 import androidx.compose.ui.unit.dp
 import me.kavishdevar.librepods.data.app.ColorStyle
 import me.kavishdevar.librepods.data.app.Design
-import me.kavishdevar.librepods.data.app.DesignSystem
 import me.kavishdevar.librepods.presentation.design.LibrePodsTheme
 import me.kavishdevar.librepods.presentation.design.LocalDesign
-import me.kavishdevar.librepods.presentation.design.sectionHeader
 
 @Composable
 fun StyledList(
@@ -48,7 +46,6 @@ fun StyledList(
     }
 
     val design = LocalDesign.current
-    val m3eEnabled = design.system == DesignSystem.Material
 
     Column {
         title?.let {
@@ -56,11 +53,11 @@ fun StyledList(
                 modifier = Modifier
                     .background(if (surfaceColor.isSpecified) surfaceColor else if (design.colorStyle == ColorStyle.Custom) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.surfaceContainer)
                     .padding(horizontal = 16.dp)
-                    .padding(top = 4.dp, bottom = if (m3eEnabled) 12.dp else 4.dp)
+                    .padding(top = 4.dp, bottom = 12.dp)
             ) {
                 Text(
                     text = it,
-                    color = if (m3eEnabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.sectionHeader,
+                    color = MaterialTheme.colorScheme.primary,
                     style = MaterialTheme.typography.labelMediumEmphasized
                 )
             }
@@ -71,13 +68,13 @@ fun StyledList(
                 .fillMaxWidth()
                 .animateContentSize(MaterialTheme.motionScheme.defaultSpatialSpec())
                 .background(
-                    color = if (m3eEnabled) Color.Transparent else MaterialTheme.colorScheme.surfaceContainerHigh,
-                    shape = RoundedCornerShape(if (m3eEnabled) 24.dp else 28.dp)
+                    color = Color.Transparent,
+                    shape = RoundedCornerShape(24.dp)
                 )
-                .clip(RoundedCornerShape(if (m3eEnabled) 24.dp else 28.dp))
+                .clip(RoundedCornerShape(24.dp))
                 .then(if (scrollEnabled) Modifier.verticalScroll(scrollState) else Modifier)
         ) {
-            if (m3eEnabled && description != null) {
+            if (description != null) {
                 Text(
                     text = description,
                     style = MaterialTheme.typography.bodySmall,
@@ -89,20 +86,7 @@ fun StyledList(
             scope.items.forEachIndexed { index, item ->
                 item(index, scope.items.size)
             }
-            Spacer(modifier = Modifier.height(if(m3eEnabled) 4.dp else 0.dp))
-        }
-        if (!m3eEnabled && description != null) {
-            Box(
-                modifier = Modifier
-                    .background(if (surfaceColor.isSpecified) surfaceColor else if (design.colorStyle == ColorStyle.Custom) MaterialTheme.colorScheme.surface else MaterialTheme.colorScheme.surfaceContainer)
-                    .padding(vertical = 8.dp, horizontal = 16.dp)
-            ) {
-                Text(
-                    text = description,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onBackground.copy(0.6f),
-                )
-            }
+            Spacer(modifier = Modifier.height(4.dp))
         }
     }
 }
@@ -123,7 +107,6 @@ class StyledListScope {
 fun StyledListDemo() {
     LibrePodsTheme(
         design = Design(
-            system = DesignSystem.Apple
         ),
         darkTheme = false
     ) {

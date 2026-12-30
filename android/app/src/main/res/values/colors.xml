@@ -2,13 +2,12 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
-    <color name="popup_background">#FFFFFF</color>
     <color name="popup_text">@color/black</color>
-    <color name="widget_background">#87FFFFFF</color>
-    <color name="widget_text">@color/black</color>
-    <color name="light_blue_50">#FFE1F5FE</color>
-    <color name="light_blue_200">#FF81D4FA</color>
-    <color name="light_blue_600">#FF039BE5</color>
-    <color name="light_blue_900">#FF01579B</color>
-    <color name="colorBackground">#FFFFFF</color>
+    <color name="widget_surface">@android:color/system_accent2_50</color>
+    <color name="widget_tile">@android:color/system_accent2_100</color>
+    <color name="widget_on_tile">@android:color/system_accent1_900</color>
+    <color name="widget_selected">@android:color/system_accent1_600</color>
+    <color name="widget_on_selected">@android:color/system_accent1_0</color>
+    <color name="widget_battery_fill">@android:color/system_accent1_200</color>
+    <color name="widget_battery_low">#FFFFB4AB</color>
 </resources>

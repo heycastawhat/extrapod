@@ -32,7 +32,6 @@ import me.kavishdevar.librepods.core.devices.AirPodsSpecs
 import me.kavishdevar.librepods.core.devices.Battery
 import me.kavishdevar.librepods.data.app.Design
 import me.kavishdevar.librepods.data.app.NightTheme
-import me.kavishdevar.librepods.data.app.ProximityCardSettings
 import me.kavishdevar.librepods.database.app.AppSettingsEntity
 import me.kavishdevar.librepods.presentation.design.LibrePodsTheme
 import me.kavishdevar.librepods.services.LibrePodsAccessibilityService
@@ -233,11 +232,9 @@ class ProximityCardWindow(
 
                 LibrePodsTheme(
                     design = Design(
-                        system = currentAppSettings.designSystem,
                         colorStyle = currentAppSettings.colorStyle,
                         overrideMaterialColor = currentAppSettings.overrideMaterialColor,
                         contrastLevel = currentAppSettings.contrastLevel,
-                        iconStyle = currentAppSettings.iconStyle
                     ),
                     accessibilitySettings = currentAppSettings.accessibilitySettings,
                     fontSettings = currentAppSettings.fontSettings,

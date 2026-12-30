@@ -1,7 +1,6 @@
 package me.kavishdevar.librepods.presentation.navigation
 
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.lifecycle.viewmodel.initializer
@@ -9,7 +8,6 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.navigation3.runtime.NavBackStack
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.channels.Channel
-import me.kavishdevar.librepods.R
 import me.kavishdevar.librepods.core.bluetooth.MacAddress
 import me.kavishdevar.librepods.core.bluetooth.aacp.types.ControlCommandIdentifier
 import me.kavishdevar.librepods.core.devices.AppleDevice
@@ -20,6 +18,7 @@ import me.kavishdevar.librepods.presentation.screens.OpenSourceLicensesScreen
 import me.kavishdevar.librepods.presentation.screens.PurchaseScreen
 import me.kavishdevar.librepods.presentation.screens.ReleaseNotesScreen
 import me.kavishdevar.librepods.presentation.screens.apple.AccessibilitySettingsScreen
+import me.kavishdevar.librepods.presentation.screens.apple.AppleSectionRoute
 import me.kavishdevar.librepods.presentation.screens.apple.AppleSettingsRoute
 import me.kavishdevar.librepods.presentation.screens.apple.CallControlScreen
 import me.kavishdevar.librepods.presentation.screens.apple.DebugRoute
@@ -136,29 +135,27 @@ fun RenderScreenContent(
                 factory = factory
             )
 
-            val left = stringResource(R.string.left)
-            val right = stringResource(R.string.right)
-
             AppleSettingsRoute(
                 viewModel = appleViewModel,
+                macAddress = screen.macAddress,
                 navigateBack = navigateBack,
-                navigateToRename = { navigate(Screen.Rename(screen.macAddress)) },
-                navigateToHearingProtection = { navigate(Screen.HearingProtection(screen.macAddress)) },
-                navigateToHearingAid = { navigate(Screen.HearingAid(screen.macAddress)) },
-                navigateToLeftLongPress = { navigate(Screen.LongPress(screen.macAddress, left)) },
-                navigateToRightLongPress = { navigate(Screen.LongPress(screen.macAddress, right)) },
-                navigateToPurchase = ::navigateToPurchase,
-                navigateToEqualizer = { navigate(Screen.Equalizer(screen.macAddress)) },
-                navigateToHeadTracking = { navigate(Screen.HeadTracking(screen.macAddress)) },
-                navigateToAccessibility = { navigate(Screen.Accessibility(screen.macAddress)) },
-                navigateToVersion = { navigate(Screen.VersionInfo(screen.macAddress)) },
-                navigateToCallControlScreen = { navigate(Screen.CallControl(screen.macAddress, it)) },
-                navigateToMicrophoneSettings = { navigate(Screen.MicrophoneSettings(screen.macAddress)) },
-                navigateToRecordingScreen = { navigate(Screen.Recording(screen.macAddress)) },
-                navigateToHeartRateScreen = { navigate(Screen.HeartRate(screen.macAddress)) },
-                navigateToDebugScreen = { navigate(Screen.Debug(screen.macAddress)) },
-                navigateToOverlaySettings = { navigate(Screen.OverlaySettings(screen.macAddress)) },
-                navigateToProxConnectSettings = { navigate(Screen.ProxConnectSettings(screen.macAddress)) }
+                navigate = navigate
+            )
+        }
+
+        is Screen.AppleSection -> {
+            val device = devices[screen.macAddress] as? AppleDevice ?: return
+            val factory = createAppleViewModelFactory(device, appDataRepository, recordingRepository, heartRateRepository)
+            val appleViewModel: AppleViewModel = viewModel(
+                key = "${screen.macAddress.value}:${device.connectionNumber}",
+                factory = factory
+            )
+            AppleSectionRoute(
+                viewModel = appleViewModel,
+                macAddress = screen.macAddress,
+                section = screen.section,
+                navigateBack = navigateBack,
+                navigate = navigate
             )
         }
 

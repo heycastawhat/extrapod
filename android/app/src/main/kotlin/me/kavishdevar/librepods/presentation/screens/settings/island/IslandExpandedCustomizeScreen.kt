@@ -25,7 +25,6 @@ import androidx.compose.ui.unit.dp
 import me.kavishdevar.librepods.LibrePodsApplication
 import me.kavishdevar.librepods.R
 import me.kavishdevar.librepods.data.app.Design
-import me.kavishdevar.librepods.data.app.DesignSystem
 import me.kavishdevar.librepods.data.app.FontFamilyOption
 import me.kavishdevar.librepods.data.app.FontSettings
 import me.kavishdevar.librepods.data.app.IslandSettings
@@ -390,10 +389,8 @@ fun IslandExpandedSettingsScreen(
 @Composable
 fun IslandExpandedSettingsScreenPreview() {
     LibrePodsTheme(
-//        designSystem = DesignSystem.Apple,
 //        fontSettings = FontSettings(fontFamilyOption = FontFamilyOption.Inter),
         design = Design(
-            system = DesignSystem.Material
         ),
         fontSettings = FontSettings(fontFamilyOption = FontFamilyOption.RobotoFlexExpressive),
         darkTheme = true

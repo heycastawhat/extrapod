@@ -117,8 +117,6 @@ class MainActivity: ComponentActivity() {
             ) {
                 LibrePodsTheme(
                     design = Design(
-                        system = settings.designSystem,
-                        iconStyle = settings.iconStyle,
                         blurTopBarInMaterial = settings.blurTopBarInMaterial,
                         progressiveBlurEnabled = settings.progressiveBlurTopBar,
                         hazePerformanceMode = settings.hazePerformanceMode,

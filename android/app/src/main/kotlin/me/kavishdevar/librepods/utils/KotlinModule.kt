@@ -1,5 +1,6 @@
 package me.kavishdevar.librepods.utils
 
+import me.kavishdevar.librepods.BuildConfig
 import android.annotation.SuppressLint
 import android.content.Context
 import android.os.Handler
@@ -98,7 +99,7 @@ class KotlinModule: XposedModule() {
                     }
 
                     val uri = iconUri.toUri()
-                    if (!uri.toString().startsWith("android.resource://me.kavishdevar.librepods")) {
+                    if (!uri.toString().startsWith("android.resource://${BuildConfig.APPLICATION_ID}")) {
                         return@intercept chain.proceed()
                     }
 

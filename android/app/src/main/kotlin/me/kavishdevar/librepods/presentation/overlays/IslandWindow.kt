@@ -47,7 +47,11 @@ import androidx.savedstate.setViewTreeSavedStateRegistryOwner
 import me.kavishdevar.librepods.data.app.Design
 import me.kavishdevar.librepods.database.app.AppSettingsEntity
 import me.kavishdevar.librepods.presentation.design.LibrePodsTheme
+import me.kavishdevar.librepods.core.devices.NoiseControlMode
 import me.kavishdevar.librepods.data.app.NightTheme
+import me.kavishdevar.librepods.data.app.OverlayBackgroundColor
+import androidx.annotation.DrawableRes
+import me.kavishdevar.librepods.core.R as coreR
 import me.kavishdevar.librepods.services.LibrePodsAccessibilityService
 import kotlin.math.roundToInt
 
@@ -84,12 +88,11 @@ class IslandWindow(
     private var reversed by mutableStateOf(false)
     private var otherDeviceName by mutableStateOf(null as String?)
 
-    private var showOffListeningMode by mutableStateOf(false)
-    private var noiseControlModeValue by mutableIntStateOf(4)
-    private var adaptiveStrength by mutableIntStateOf(30)
+    private var imageRes by mutableIntStateOf(coreR.drawable.img_airpods_pro_3_buds)
 
-    private var onNoiseControlModeChanged: (Int) -> Unit = { noiseControlModeValue = it }
-    private var onAdaptiveStrengthChanged: (Int) -> Unit = { adaptiveStrength = it }
+    private var listeningMode by mutableStateOf<NoiseControlMode?>(NoiseControlMode.ADAPTIVE)
+    private var listeningModes by mutableStateOf(NoiseControlMode.entries - NoiseControlMode.OFF)
+    private var onListeningModeChanged: (NoiseControlMode) -> Unit = { listeningMode = it }
 
     private var openApp: () -> Unit = {}
 
@@ -154,10 +157,9 @@ class IslandWindow(
         this.batteryLevel = batteryPercentage
     }
 
-    fun updateNoiseControl(mode: Int, strength: Int, showOff: Boolean = showOffListeningMode) {
-        this.noiseControlModeValue = mode
-        this.adaptiveStrength = strength
-        this.showOffListeningMode = showOff
+    fun updateListeningMode(mode: NoiseControlMode?, modes: List<NoiseControlMode>) {
+        this.listeningMode = mode
+        this.listeningModes = modes
     }
 
     fun changeState(state: IslandState) {
@@ -180,11 +182,11 @@ class IslandWindow(
 
         openApp: () -> Unit = this.openApp,
 
-        showOffListeningMode: Boolean = this.showOffListeningMode,
-        noiseControlModeValue: Int = this.noiseControlModeValue,
-        onNoiseControlModeChanged: (Int) -> Unit = this.onNoiseControlModeChanged,
-        adaptiveStrength: Int = this.adaptiveStrength,
-        onAdaptiveStrengthChanged: (Int) -> Unit = this.onAdaptiveStrengthChanged,
+        @DrawableRes imageRes: Int = this.imageRes,
+
+        listeningMode: NoiseControlMode? = this.listeningMode,
+        listeningModes: List<NoiseControlMode> = this.listeningModes,
+        onListeningModeChanged: (NoiseControlMode) -> Unit = this.onListeningModeChanged,
 
         forcedState: IslandState? = null,
         keepOpen: Boolean = false
@@ -192,8 +194,7 @@ class IslandWindow(
         if (Looper.myLooper() != Looper.getMainLooper()) {
             Handler(Looper.getMainLooper()).post {
                 show(name, batteryLevel, type, reversed, otherDeviceName, onReverseAction,
-                    openApp, showOffListeningMode, noiseControlModeValue, onNoiseControlModeChanged,
-                    adaptiveStrength, onAdaptiveStrengthChanged, forcedState, keepOpen)
+                    openApp, imageRes, listeningMode, listeningModes, onListeningModeChanged, forcedState, keepOpen)
             }
             return
         }
@@ -209,18 +210,13 @@ class IslandWindow(
 
         this.openApp = openApp
 
-        this.showOffListeningMode = showOffListeningMode
-        this.noiseControlModeValue = noiseControlModeValue
-        this.adaptiveStrength = adaptiveStrength
+        this.imageRes = imageRes
 
-        this.onNoiseControlModeChanged = {
-            this.noiseControlModeValue = it
-            onNoiseControlModeChanged(it)
-        }
-
-        this.onAdaptiveStrengthChanged = {
-            this.adaptiveStrength = it
-            onAdaptiveStrengthChanged(it)
+        this.listeningMode = listeningMode
+        this.listeningModes = listeningModes
+        this.onListeningModeChanged = {
+            this.listeningMode = it
+            onListeningModeChanged(it)
         }
 
         if (composeView == null) {
@@ -286,7 +282,7 @@ class IslandWindow(
             setViewTreeViewModelStoreOwner(lifecycleOwner)
 
             setContent {
-                val darkTheme = when (currentAppSettings.nightMode) {
+                val darkTheme = currentAppSettings.islandSettings.expandedBackgroundColor is OverlayBackgroundColor.Default || when (currentAppSettings.nightMode) {
                     NightTheme.Dark -> true
                     NightTheme.Light -> false
                     NightTheme.System -> isSystemInDarkTheme()
@@ -294,7 +290,6 @@ class IslandWindow(
 
                 LibrePodsTheme(
                     design = Design(
-                        system = currentAppSettings.designSystem,
                         colorStyle = currentAppSettings.colorStyle,
                         overrideMaterialColor = currentAppSettings.overrideMaterialColor,
                         contrastLevel = currentAppSettings.contrastLevel
@@ -310,6 +305,8 @@ class IslandWindow(
                         reversed = reversed,
                         otherDeviceName = otherDeviceName,
 
+                        imageRes = imageRes,
+
                         islandSettings = currentAppSettings.islandSettings,
                         islandState = islandState,
 
@@ -323,11 +320,9 @@ class IslandWindow(
                         onClosed = { cleanupAndRemoveView() },
                         resetTimer = { resetTimer() },
 
-                        showOffListeningMode = showOffListeningMode,
-                        noiseControlModeValue = noiseControlModeValue,
-                        onNoiseControlModeChanged = this@IslandWindow.onNoiseControlModeChanged,
-                        adaptiveStrength = this@IslandWindow.adaptiveStrength,
-                        onAdaptiveStrengthChanged = this@IslandWindow.onAdaptiveStrengthChanged
+                        listeningMode = listeningMode,
+                        listeningModes = listeningModes,
+                        onListeningModeChanged = { onListeningModeChanged(it) }
                     )
                 }
             }

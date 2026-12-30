@@ -29,7 +29,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import me.kavishdevar.librepods.R
 import me.kavishdevar.librepods.data.app.Design
-import me.kavishdevar.librepods.data.app.DesignSystem
 import me.kavishdevar.librepods.presentation.components.primitives.StyledList
 import me.kavishdevar.librepods.presentation.components.primitives.styledListItem
 import me.kavishdevar.librepods.presentation.design.LibrePodsTheme
@@ -72,7 +71,7 @@ fun AboutCard(
                 Text(
                     text = serialNumbers[serialNumber.intValue].text,
                     inlineContent = serialNumbers[serialNumber.intValue].inlineContent,
-                    style = if (design.system == DesignSystem.Apple) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.bodySmall,
+                    style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurface.copy(0.7f),
                 )
             },
@@ -99,7 +98,6 @@ fun AboutCard(
 fun AboutCardPreview() {
     LibrePodsTheme(
         design = Design(
-            system = DesignSystem.Apple
         )
     ) {
         AboutCard(

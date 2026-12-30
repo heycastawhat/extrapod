@@ -22,11 +22,17 @@ fun OverlayBackgroundColor.resolve(): Color {
         is OverlayBackgroundColor.Custom -> Color(colorValue.toULong())
         is OverlayBackgroundColor.Default -> {
             when (this.overlayType) {
-                OverlayType.Island -> Color.Black
+                OverlayType.Island -> MaterialTheme.colorScheme.surfaceContainerHigh
                 OverlayType.ProximityCard -> if (MaterialTheme.colorScheme.surface.luminance() > 0.5f) Color.White else Color(0xFF1C1B1E) // apple's transparency channel in prox loop...
             }
         }
     }
+}
+
+@Composable
+fun OverlayBackgroundColor.contentColor(): Color = when (this) {
+    is OverlayBackgroundColor.Custom -> if (resolve().luminance() > 0.5f) Color.Black else Color.White
+    else -> MaterialTheme.colorScheme.onSurface
 }
 
 enum class OverlayBatteryStyle {

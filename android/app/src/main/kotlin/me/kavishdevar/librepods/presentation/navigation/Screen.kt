@@ -23,6 +23,12 @@ sealed interface Screen: NavKey {
     ): DeviceScreen
 
     @Serializable
+    data class AppleSection(
+        override val macAddress: MacAddress,
+        val section: DeviceSection
+    ): DeviceScreen
+
+    @Serializable
     data class Rename(
         override val macAddress: MacAddress
     ): DeviceScreen
@@ -170,4 +176,12 @@ sealed interface Screen: NavKey {
 @Serializable
 sealed interface DeviceScreen : Screen {
     val macAddress: MacAddress
+}
+
+enum class DeviceSection {
+    Sound,
+    Controls,
+    Connection,
+    Health,
+    About
 }

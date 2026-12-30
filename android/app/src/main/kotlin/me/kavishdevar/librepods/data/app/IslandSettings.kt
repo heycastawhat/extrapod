@@ -10,7 +10,7 @@ data class IslandSettings(
     val showListeningModeControl: Boolean = false,
 
     val expandedHeight: Float = 300f,
-    val expandedWidth: Float = 800f,
+    val expandedWidth: Float = 960f,
     val expandedBorderRadius: Float = 85f,
     val expandedBorderWidth: Float = 0f,
     val expandedBackgroundColor: OverlayBackgroundColor = OverlayBackgroundColor.Default(OverlayType.Island),

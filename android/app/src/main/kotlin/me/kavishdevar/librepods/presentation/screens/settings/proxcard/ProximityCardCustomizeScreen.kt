@@ -31,7 +31,6 @@ import me.kavishdevar.librepods.core.devices.BatteryComponent
 import me.kavishdevar.librepods.core.devices.BatterySource
 import me.kavishdevar.librepods.core.devices.BatteryStatus
 import me.kavishdevar.librepods.data.app.Design
-import me.kavishdevar.librepods.data.app.DesignSystem
 import me.kavishdevar.librepods.data.app.FontFamilyOption
 import me.kavishdevar.librepods.data.app.FontSettings
 import me.kavishdevar.librepods.data.app.ProximityCardSettings
@@ -291,10 +290,8 @@ fun ProximityCardCustomizeScreen(
 @Composable
 fun ProximityCardCustomizeScreenPreview() {
     LibrePodsTheme(
-//        designSystem = DesignSystem.Apple,
 //        fontSettings = FontSettings(fontFamilyOption = FontFamilyOption.Inter),
         design = Design(
-            system = DesignSystem.Material
         ),
         fontSettings = FontSettings(fontFamilyOption = FontFamilyOption.RobotoFlexExpressive),
         darkTheme = true

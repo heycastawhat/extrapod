@@ -1,6 +1,5 @@
 package me.kavishdevar.librepods.presentation.screens.settings.appearance
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -15,13 +14,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import me.kavishdevar.librepods.R
-import me.kavishdevar.librepods.data.app.DesignSystem
 import me.kavishdevar.librepods.data.app.LibrePodsHazeBlurStyle
 import me.kavishdevar.librepods.presentation.components.primitives.StyledList
 import me.kavishdevar.librepods.presentation.components.primitives.StyledScaffold
 import me.kavishdevar.librepods.presentation.components.primitives.StyledToggle
 import me.kavishdevar.librepods.presentation.components.primitives.styledListItem
-import me.kavishdevar.librepods.presentation.design.LocalDesign
 import me.kavishdevar.librepods.presentation.viewmodel.AppSettingsViewModel
 
 @Composable
@@ -79,15 +76,11 @@ fun HazeSettingsScreen(
         ) {
             Spacer(modifier = Modifier.height(topPadding))
 
-            AnimatedVisibility(
-                visible = LocalDesign.current.system == DesignSystem.Material
-            ) {
-                StyledToggle(
-                    label = stringResource(R.string.blur_content_behind_top_bar),
-                    checked = blurTopBarInMaterial,
-                    onCheckedChange = onBlurTopBarInMaterialChanged
-                )
-            }
+            StyledToggle(
+                label = stringResource(R.string.blur_content_behind_top_bar),
+                checked = blurTopBarInMaterial,
+                onCheckedChange = onBlurTopBarInMaterialChanged
+            )
 
             StyledToggle(
                 label = stringResource(R.string.use_progressive_blur_for_top_bar),

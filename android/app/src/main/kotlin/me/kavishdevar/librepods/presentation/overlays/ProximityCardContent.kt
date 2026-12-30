@@ -19,16 +19,13 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.draggable
 import androidx.compose.foundation.gestures.rememberDraggableState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -38,14 +35,13 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -58,29 +54,24 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import kotlinx.coroutines.launch
 import me.kavishdevar.librepods.R
 import me.kavishdevar.librepods.core.devices.Battery
-import me.kavishdevar.librepods.core.devices.BatteryComponent
 import me.kavishdevar.librepods.data.app.OverlayBackgroundColor
 import me.kavishdevar.librepods.data.app.ProximityCardSettings
+import me.kavishdevar.librepods.data.app.contentColor
 import me.kavishdevar.librepods.data.app.resolve
-import me.kavishdevar.librepods.presentation.components.apple.BatteryIndicator
-import me.kavishdevar.librepods.presentation.components.apple.BatteryView
-import me.kavishdevar.librepods.presentation.components.primitives.MaterialButtonStyle
-import me.kavishdevar.librepods.presentation.components.primitives.StyledButton
-import me.kavishdevar.librepods.presentation.icons.LocalIcons
-import kotlin.math.absoluteValue
+import me.kavishdevar.librepods.presentation.components.apple.BatteryLevels
+import me.kavishdevar.librepods.presentation.components.apple.DeviceImages
 import kotlin.math.roundToInt
 import android.view.Surface as AndroidSurface
 import me.kavishdevar.librepods.core.R as coreR
@@ -118,10 +109,13 @@ fun ProximityCardContent(
     val coroutineScope = rememberCoroutineScope()
     val offsetY = remember { Animatable(0f) }
 
-    val backgroundColor = settings.backgroundColor.resolve().copy(alpha = settings.backgroundAlpha)
-
+    // The loop videos are rendered on a fixed background, so the default colour has to match them.
+    val backgroundColor = (
+        if (settings.backgroundColor is OverlayBackgroundColor.Default && !settings.useVideo) MaterialTheme.colorScheme.surfaceContainerHigh
+        else settings.backgroundColor.resolve()
+    ).copy(alpha = settings.backgroundAlpha)
     val darkTheme = backgroundColor.luminance() < 0.5f
-    val textColor = if (settings.backgroundColor is OverlayBackgroundColor.Default) if (darkTheme) Color.White else Color.Black else contentColorFor(backgroundColor)
+    val textColor = settings.backgroundColor.contentColor()
 
     val context = LocalContext.current
 
@@ -166,7 +160,7 @@ fun ProximityCardContent(
             visibleState = visibilityState,
             enter = slideInVertically(
                 initialOffsetY = { it },
-                animationSpec = tween(durationMillis = 300)
+                animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec()
             ),
             exit = slideOutVertically(
                 targetOffsetY = { it },
@@ -208,48 +202,43 @@ fun ProximityCardContent(
                         }
                     ),
                 color = backgroundColor,
+                contentColor = textColor,
                 shape = shape
             ) {
-                if (settings.showCloseButton){
-                    Box(Modifier.fillMaxSize()) {
-                        Icon(
-                            imageVector = LocalIcons.current.Close,
-                            contentDescription = stringResource(R.string.hide_prox_card),
-                            tint = textColor,
-                            modifier = Modifier
-                                .clickable(
-                                    onClick = {
-                                        coroutineScope.launch {
-                                            offsetY.animateTo(600f, tween(150))
-                                            onClosed()
-                                        }
-                                    }
-                                )
-                                .align(Alignment.TopEnd)
-                                .offset(x = (-24).dp, y = 24.dp)
-                                .size(32.dp)
-                                .clip(CircleShape)
-                                .background(textColor.copy(alpha = 0.2f))
-                                .padding(10.dp)
-                        )
-                    }
-                }
                 Column(
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(28.dp),
-                    verticalArrangement = Arrangement.spacedBy(24.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally
+                        .padding(24.dp),
+                    verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
-                    Text(
-                        text = name,
-                        style = MaterialTheme.typography.headlineSmallEmphasized.copy(fontWeight = FontWeight.SemiBold),
-                        color = textColor,
-                        maxLines = 2,
-                        softWrap = true,
-                        modifier = Modifier.padding(horizontal = 32.dp),
-                        textAlign = TextAlign.Center
-                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = name,
+                            style = MaterialTheme.typography.headlineSmallEmphasized,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f)
+                        )
+                        if (settings.showCloseButton) {
+                            FilledTonalIconButton(
+                                onClick = {
+                                    coroutineScope.launch {
+                                        offsetY.animateTo(600f, tween(150))
+                                        onClosed()
+                                    }
+                                }
+                            ) {
+                                Icon(
+                                    painter = painterResource(R.drawable.ic_close),
+                                    contentDescription = stringResource(R.string.hide_prox_card),
+                                    modifier = Modifier.size(20.dp)
+                                )
+                            }
+                        }
+                    }
 
                     Box(
                         modifier = Modifier
@@ -258,135 +247,26 @@ fun ProximityCardContent(
                         contentAlignment = Alignment.Center
                     ) {
                         if (settings.useVideo) {
-                            VideoBatteryLayout(
-                                batteryList = batteries,
-                                videoResId = videoResId,
-                                surfaceColor = backgroundColor
-                            )
+                            LoopingVideoView(videoResId, Modifier.fillMaxWidth())
                         } else {
-                            BatteryView(
-                                batteryList = batteries,
-                                primaryImageRes = primaryImageRes,
-                                caseImageRes = caseImageRes,
-                                surfaceColor = backgroundColor
-                            )
+                            DeviceImages(batteries, primaryImageRes, caseImageRes, Modifier.fillMaxHeight())
                         }
                     }
 
+                    BatteryLevels(batteries)
+
                     AnimatedVisibility(settings.showConnectButton && !airPodsConnected) {
-                        StyledButton(
+                        Button(
                             onClick = onConnect,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .height(48.dp),
-                            materialButtonStyle = MaterialButtonStyle.Outlined
+                                .height(56.dp)
                         ) {
                             Text(
                                 text = stringResource(R.string.connect),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = textColor
+                                style = MaterialTheme.typography.titleMediumEmphasized
                             )
                         }
-                    }
-                }
-            }
-        }
-    }
-}
-
-@Composable
-private fun VideoBatteryLayout(
-    batteryList: Set<Battery>,
-    @RawRes videoResId: Int,
-    surfaceColor: Color
-) {
-    val headsetBattery = batteryList.find { it.component == BatteryComponent.HEADSET }
-
-    Column(
-        modifier = Modifier
-            .widthIn(max = 350.dp)
-            .fillMaxWidth()
-            .fillMaxHeight(),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
-        Box(
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxWidth(),
-            contentAlignment = Alignment.Center
-        ) {
-            LoopingVideoView(
-                videoResId = videoResId,
-                modifier = Modifier.fillMaxWidth()
-            )
-        }
-
-        if (headsetBattery != null) {
-            BatteryIndicator(
-                battery = headsetBattery,
-                surfaceColor = surfaceColor,
-                showIcon = false
-            )
-        } else {
-            val left = batteryList.find { it.component == BatteryComponent.LEFT }
-            val right = batteryList.find { it.component == BatteryComponent.RIGHT }
-            val case = batteryList.find { it.component == BatteryComponent.CASE }
-
-            val singleDisplayed = left != null && right != null && left.status == right.status && (left.level - right.level).absoluteValue < 3
-
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(IntrinsicSize.Min),
-                horizontalArrangement = Arrangement.SpaceEvenly,
-            ) {
-                Box(
-                    modifier = Modifier.weight(1f),
-                    contentAlignment = Alignment.Center
-                ) {
-                    if (singleDisplayed) {
-                        BatteryIndicator(
-                            battery = left,
-                            surfaceColor = surfaceColor,
-                            showIcon = false
-                        )
-                    } else {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.Center
-                        ) {
-                            if (left != null && left.level > 0) {
-                                BatteryIndicator(
-                                    battery = left,
-                                    surfaceColor = surfaceColor
-                                )
-                            }
-
-                            if (left != null && right != null && left.level > 0 && right.level > 0) {
-                                Spacer(modifier = Modifier.width(16.dp))
-                            }
-
-                            if (right != null && right.level > 0) {
-                                BatteryIndicator(
-                                    battery = right,
-                                    surfaceColor = surfaceColor
-                                )
-                            }
-                        }
-                    }
-                }
-
-                Box(
-                    modifier = Modifier.weight(1f),
-                    contentAlignment = Alignment.Center
-                ) {
-                    if (case != null) {
-                        BatteryIndicator(
-                            battery = case,
-                            surfaceColor = surfaceColor,
-                            showIcon = !singleDisplayed
-                        )
                     }
                 }
             }

@@ -35,7 +35,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.contentColorFor
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -61,12 +60,13 @@ import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 import me.kavishdevar.librepods.R
 import me.kavishdevar.librepods.data.app.IslandSettings
-import me.kavishdevar.librepods.data.app.OverlayBackgroundColor
 import me.kavishdevar.librepods.data.app.OverlayBatteryStyle
 import me.kavishdevar.librepods.data.app.resolve
-import me.kavishdevar.librepods.presentation.components.apple.NoiseControlSettings
-import me.kavishdevar.librepods.presentation.design.LibrePodsTheme
-import me.kavishdevar.librepods.presentation.design.LocalDesign
+import me.kavishdevar.librepods.presentation.components.apple.LOW_BATTERY
+import me.kavishdevar.librepods.presentation.components.apple.ListeningModePicker
+import me.kavishdevar.librepods.core.devices.NoiseControlMode
+import me.kavishdevar.librepods.data.app.contentColor
+import androidx.annotation.DrawableRes
 import me.kavishdevar.librepods.presentation.icons.LocalIcons
 import me.kavishdevar.librepods.core.R as coreR
 
@@ -78,6 +78,8 @@ fun IslandContent(
     reversed: Boolean,
     otherDeviceName: String?,
 
+    @DrawableRes imageRes: Int = coreR.drawable.img_airpods_pro_3_buds,
+
     islandSettings: IslandSettings,
     islandState: IslandState,
 
@@ -86,11 +88,9 @@ fun IslandContent(
     onClosed: () -> Unit = {},
     resetTimer: () -> Unit = {},
 
-    showOffListeningMode: Boolean,
-    noiseControlModeValue: Int,
-    onNoiseControlModeChanged: (Int) -> Unit,
-    adaptiveStrength: Int = 0,
-    onAdaptiveStrengthChanged: (Int) -> Unit,
+    listeningMode: NoiseControlMode?,
+    listeningModes: List<NoiseControlMode>,
+    onListeningModeChanged: (NoiseControlMode) -> Unit,
 ) {
     val density = LocalDensity.current
 
@@ -174,7 +174,7 @@ fun IslandContent(
         animationSpec = tween(100)
     )
 
-    val textColor = if (islandSettings.expandedBackgroundColor is OverlayBackgroundColor.Default) Color.White else contentColorFor(backgroundColor)
+    val textColor = islandSettings.expandedBackgroundColor.contentColor()
     val shape = RoundedCornerShape(with(density) { animRadius.value.toDp() } )
 
     val typeText = when (type) {
@@ -306,7 +306,7 @@ fun IslandContent(
                         )
                     } else {
                         Image(
-                            bitmap = ImageBitmap.imageResource(coreR.drawable.img_airpods_pro_2_buds), // TODO: use correct icon for model
+                            bitmap = ImageBitmap.imageResource(imageRes),
                             contentDescription = null,
                             modifier = Modifier
                                 .heightIn(max = 64.dp)
@@ -362,10 +362,12 @@ fun IslandContent(
                         .aspectRatio(1f),
                     contentAlignment = Alignment.Center
                 ) {
-                    val isDarkTheme = backgroundColor.luminance() < 0.5f
-                    val batteryColor =
-                        if (batteryLevel > 25) if (isDarkTheme) Color(0xFF2ED158) else Color(0xFF35C759)
-                        else if (isDarkTheme) Color(0xFFFC4244) else Color(0xFFfe373C)
+                    val batteryColor = when {
+                        batteryLevel <= LOW_BATTERY -> MaterialTheme.colorScheme.error
+                        // The compact pill is always black, where a light theme's primary is unreadable.
+                        islandState != IslandState.EXPANDED && MaterialTheme.colorScheme.surface.luminance() > 0.5f -> Color.White
+                        else -> MaterialTheme.colorScheme.primary
+                    }
 
                     this@Row.AnimatedVisibility(
                         visible = showRing,
@@ -423,7 +425,7 @@ fun IslandContent(
             }
 
             AnimatedVisibility(
-                visible = islandSettings.showListeningModeControl && islandState == IslandState.EXPANDED,
+                visible = islandSettings.showListeningModeControl && listeningModes.isNotEmpty() && islandState == IslandState.EXPANDED,
                 enter = fadeIn(animationSpec = tween(180, delayMillis = 80)),
                 exit = fadeOut(animationSpec = tween(100)),
                 modifier = Modifier
@@ -431,20 +433,13 @@ fun IslandContent(
                     .requiredWidth(with(density) { islandSettings.expandedWidth.toDp() - padding.value.dp - 12.dp })
                     .weight(1f)
             ) {
-                LibrePodsTheme(
-                    design = LocalDesign.current,
-                    darkTheme = backgroundColor.luminance() < 0.5f
-                ){
-                    NoiseControlSettings(
-                        modifier = Modifier.fillMaxHeight(),
-                        showOffListeningMode = showOffListeningMode,
-                        noiseControlModeValue = noiseControlModeValue,
-                        onNoiseControlModeChanged = onNoiseControlModeChanged,
-                        adaptiveStrength = adaptiveStrength,
-                        onAdaptiveStrengthChanged = onAdaptiveStrengthChanged,
-                        showLabels = false
-                    )
-                }
+                ListeningModePicker(
+                    selected = listeningMode,
+                    showOff = NoiseControlMode.OFF in listeningModes,
+                    showAdaptive = NoiseControlMode.ADAPTIVE in listeningModes,
+                    onSelect = onListeningModeChanged,
+                    compact = true
+                )
             }
         }
     }
@@ -468,10 +463,8 @@ fun IslandContentPreview(){
         onClosed = {},
         resetTimer = {},
 
-        showOffListeningMode = false,
-        noiseControlModeValue = 0,
-        onNoiseControlModeChanged = {},
-        adaptiveStrength = 0,
-        onAdaptiveStrengthChanged = {}
+        listeningMode = NoiseControlMode.ADAPTIVE,
+        listeningModes = NoiseControlMode.entries - NoiseControlMode.OFF,
+        onListeningModeChanged = {}
     )
 }

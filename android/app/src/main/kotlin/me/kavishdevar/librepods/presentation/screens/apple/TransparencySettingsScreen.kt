@@ -62,12 +62,10 @@ import me.kavishdevar.librepods.core.bluetooth.att.types.TransparencySettings
 import me.kavishdevar.librepods.core.bluetooth.att.types.parseTransparencySettingsResponse
 import me.kavishdevar.librepods.core.bluetooth.att.types.sendTransparencySettings
 import me.kavishdevar.librepods.data.app.ColorStyle
-import me.kavishdevar.librepods.data.app.DesignSystem
 import me.kavishdevar.librepods.presentation.components.primitives.StyledScaffold
 import me.kavishdevar.librepods.presentation.components.primitives.StyledSlider
 import me.kavishdevar.librepods.presentation.components.primitives.StyledToggle
 import me.kavishdevar.librepods.presentation.design.LocalDesign
-import me.kavishdevar.librepods.presentation.design.sectionHeader
 import me.kavishdevar.librepods.presentation.icons.LocalIcons
 import me.kavishdevar.librepods.presentation.viewmodel.AppleViewModel
 
@@ -262,7 +260,7 @@ fun TransparencySettingsScreen(
                 Text(
                     text = stringResource(R.string.equalizer),
                     style = MaterialTheme.typography.labelSmallEmphasized,
-                    color = if (design.system == DesignSystem.Material) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.sectionHeader,
+                    color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.padding(16.dp, bottom = 4.dp)
                 )
 

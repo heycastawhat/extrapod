@@ -18,7 +18,6 @@ import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.media.AudioManager
-import android.os.BatteryManager
 import android.os.Binder
 import android.os.Build
 import android.os.IBinder
@@ -30,8 +29,6 @@ import android.telecom.VideoProfile
 import android.telephony.TelephonyCallback
 import android.telephony.TelephonyManager
 import android.util.Log
-import android.view.View
-import android.widget.RemoteViews
 import android.widget.Toast
 import androidx.core.app.NotificationCompat
 import androidx.health.connect.client.permission.HealthPermission
@@ -43,6 +40,8 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import me.kavishdevar.librepods.LibrePodsApplication
@@ -76,7 +75,12 @@ import me.kavishdevar.librepods.presentation.activities.MainActivity
 import me.kavishdevar.librepods.presentation.overlays.IslandType
 import me.kavishdevar.librepods.presentation.overlays.IslandWindow
 import me.kavishdevar.librepods.presentation.overlays.ProximityCardWindow
+import me.kavishdevar.librepods.presentation.components.apple.lowestWornLevel
+import me.kavishdevar.librepods.presentation.screens.apple.listeningMode
 import me.kavishdevar.librepods.presentation.widgets.BatteryWidget
+import me.kavishdevar.librepods.presentation.widgets.NoiseControlWidget
+import me.kavishdevar.librepods.presentation.widgets.batteryWidgetViews
+import me.kavishdevar.librepods.presentation.widgets.listeningModeWidgetViews
 import me.kavishdevar.librepods.utils.MediaController
 import me.kavishdevar.librepods.utils.calculateLevel
 import java.time.ZoneOffset
@@ -90,6 +94,13 @@ private const val TAG = "LibrePodsService"
 class LibrePodsService: Service() {
     inner class LocalBinder : Binder() {
         fun getService(): LibrePodsService = this@LibrePodsService
+    }
+
+    companion object {
+        private val _instance = MutableStateFlow<LibrePodsService?>(null)
+
+        /** Lets the quick settings tile and widgets, which can't bind, reach the service. Null while it isn't running. */
+        val instance = _instance.asStateFlow()
     }
 
     private val binder = LocalBinder()
@@ -271,6 +282,7 @@ class LibrePodsService: Service() {
         registerBluetoothReceivers()
 
         loadDevices()
+        _instance.value = this
 
         bleManager.start()
 
@@ -340,6 +352,7 @@ class LibrePodsService: Service() {
     }
 
     override fun onDestroy() {
+        _instance.value = null
         unregisterBluetoothReceivers()
         bleManager.stop()
         serviceCoroutineScope.cancel("Service stopped")
@@ -556,6 +569,7 @@ class LibrePodsService: Service() {
                 }
 
                 observeAppleState(device)
+                observeForWidgets(device)
                 observeAppleSettings(device)
                 observeAppleMetadata(device)
                 observeAppleMicrophoneFrames(device)
@@ -609,6 +623,22 @@ class LibrePodsService: Service() {
 
                 islandWindow.updateSettings(settings)
                 oldAppSettings = settings
+            }
+        }
+    }
+
+    private fun observeForWidgets(device: AppleDevice) {
+        serviceCoroutineScope.launch {
+            combine(device.state, device.connectionState) { state, connection ->
+                listOf(
+                    connection,
+                    state.battery.map { Triple(it.component, it.level, it.status) },
+                    state.listeningMode,
+                    device.listeningModes
+                )
+            }.distinctUntilChanged().collect {
+                updateWidgets()
+                islandWindow.updateListeningMode(device.state.value.listeningMode, device.listeningModes)
             }
         }
     }
@@ -696,25 +726,9 @@ class LibrePodsService: Service() {
                         )
                         Log.d(TAG, "battery state: ${state.battery.format()}. prev: ${previousState.battery.format()}")
 
-                        Log.d(TAG, "updating widgets")
-                        updateWidgets()
-
                         if (islandWindow.isVisible) {
                             Log.d(TAG, "updating island window")
-                            val leftBattery = state.battery.find { it.component == BatteryComponent.LEFT }
-                            val rightBattery = state.battery.find { it.component == BatteryComponent.RIGHT }
-
-                            val leftLevel = leftBattery?.level ?: 0
-                            val rightLevel = rightBattery?.level ?: 0
-
-                            val displayBatteryLevel = when {
-                                leftLevel > 0 && rightLevel > 0 -> minOf(leftLevel, rightLevel)
-                                leftLevel > 0 -> leftLevel
-                                rightLevel > 0 -> rightLevel
-                                else -> 0
-                            }
-
-                            islandWindow.updateBattery(displayBatteryLevel)
+                            islandWindow.updateBattery(state.battery.lowestWornLevel())
                         }
 
                         if (proximityCardWindow.isVisible) proximityCardWindow.updateBatteries(state.battery)
@@ -988,13 +1002,9 @@ class LibrePodsService: Service() {
 
                     Log.i(TAG, "Showing island for device ${device.macAddress.toRedactedString()}")
 
-                    val leftBattery = state.battery.find { it.component == BatteryComponent.LEFT }?.level ?: 0
-                    val rightBattery = state.battery.find { it.component == BatteryComponent.RIGHT }?.level ?: 0
-                    val batteryPercentage = leftBattery.coerceAtMost(rightBattery)
-
                     islandWindow.show(
                         name = metadata.name,
-                        batteryLevel = batteryPercentage,
+                        batteryLevel = state.battery.lowestWornLevel(),
                         type = type,
                         reversed = reversed,
                         otherDeviceName = otherDeviceName,
@@ -1009,19 +1019,11 @@ class LibrePodsService: Service() {
                             startActivity(intent)
                         },
 
-                        showOffListeningMode = state.controlStates[ControlCommandIdentifier.ALLOW_OFF_OPTION]?.getOrNull(0)?.toInt() == 1,
-                        noiseControlModeValue = state.controlStates[ControlCommandIdentifier.LISTENING_MODE]?.getOrNull(0)?.toInt() ?: 3,
-                        onNoiseControlModeChanged = {
-                            device.setControlCommand(
-                                ControlCommandIdentifier.LISTENING_MODE, it
-                            )
-                        },
-                        adaptiveStrength = state.controlStates[ControlCommandIdentifier.AUTO_ANC_STRENGTH]?.getOrNull(0)?.toInt() ?: 50,
-                        onAdaptiveStrengthChanged = {
-                            device.setControlCommand(
-                                ControlCommandIdentifier.AUTO_ANC_STRENGTH, it
-                            )
-                        }
+                        imageRes = AirPodsSpecs.getSpec(metadata.model).primaryImageRes,
+
+                        listeningMode = state.listeningMode,
+                        listeningModes = device.listeningModes,
+                        onListeningModeChanged = device::setListeningMode
                     )
                 }
             }
@@ -1071,7 +1073,7 @@ class LibrePodsService: Service() {
                     if (device.connectionState.value == ConnectionState.CONNECTED) {
                         if (device.state.value.controlStates[ControlCommandIdentifier.ALLOW_OFF_OPTION]?.getOrNull(0) == 0x01.toByte()) {
                             updatedNotificationBuilder.addAction(
-                                R.drawable.ic_noise_cancellation,
+                                R.drawable.ic_listening_off,
                                 getString(R.string.off),
                                 PendingIntent.getService(
                                     this,
@@ -1198,93 +1200,22 @@ class LibrePodsService: Service() {
     }
 
     fun updateWidgets() {
-        // TODO: Room
-        val widgetMobileBatteryEnabled = getSharedPreferences(
-            "settings",
-            MODE_PRIVATE
-        ).getBoolean("show_phone_battery_in_widget", false)
+        val manager = AppWidgetManager.getInstance(this)
+        val active = devices.value.values.active()
 
-        val appWidgetManager = AppWidgetManager.getInstance(this)
-        val componentName = ComponentName(this, BatteryWidget::class.java)
-        val widgetIds = appWidgetManager.getAppWidgetIds(componentName)
+        val battery = active?.state?.value?.battery.orEmpty()
+        manager.updateAppWidget(ComponentName(this, BatteryWidget::class.java), batteryWidgetViews(this, battery))
 
-        val remoteViews = RemoteViews(packageName, R.layout.battery_widget).also { it ->
-            val openActivityIntent = PendingIntent.getActivity(
-                this,
-                0,
-                Intent(this, MainActivity::class.java),
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        manager.getAppWidgetIds(ComponentName(this, NoiseControlWidget::class.java)).forEach { id ->
+            val config = widgetConfigRepository.widgetConfigs.value.find { it.appWidgetId == id }
+            val device = config?.let { devices.value[it.macAddress] as? AppleDevice } ?: active
+            val connected = device?.takeIf { it.connectionState.value == ConnectionState.CONNECTED }
+
+            manager.updateAppWidget(
+                id,
+                listeningModeWidgetViews(this, id, connected?.state?.value?.listeningMode, connected?.listeningModes)
             )
-            it.setOnClickPendingIntent(R.id.battery_widget, openActivityIntent)
-
-            // TODO: device-specific widgets
-            val device =
-                devices.value.values.firstOrNull { it is AppleDevice && it.state.value.battery.any { it.level > 0 } } as? AppleDevice
-
-            Log.d(TAG, "picked device: ${device?.macAddress?.toRedactedString()} for widget update")
-
-            val leftBattery =
-                device?.state?.value?.battery?.find { it.component == BatteryComponent.LEFT }
-            val rightBattery =
-                device?.state?.value?.battery?.find { it.component == BatteryComponent.RIGHT }
-            val caseBattery =
-                device?.state?.value?.battery?.find { it.component == BatteryComponent.CASE }
-
-            it.setTextViewText(R.id.left_battery_widget, leftBattery?.let {
-                "${it.level}%"
-            } ?: "")
-            it.setProgressBar(
-                R.id.left_battery_progress, 100, leftBattery?.level ?: 0, false
-            )
-            it.setViewVisibility(
-                R.id.left_charging_icon,
-                if (leftBattery?.status == BatteryStatus.CHARGING || leftBattery?.status == BatteryStatus.OPTIMIZED_CHARGING) View.VISIBLE else View.GONE
-            )
-
-            it.setTextViewText(R.id.right_battery_widget, rightBattery?.let {
-                "${it.level}%"
-            } ?: "")
-            it.setProgressBar(
-                R.id.right_battery_progress, 100, rightBattery?.level ?: 0, false
-            )
-            it.setViewVisibility(
-                R.id.right_charging_icon,
-                if (rightBattery?.status == BatteryStatus.CHARGING || rightBattery?.status == BatteryStatus.OPTIMIZED_CHARGING) View.VISIBLE else View.GONE
-            )
-
-            it.setTextViewText(R.id.case_battery_widget, caseBattery?.let {
-                "${it.level}%"
-            } ?: "")
-            it.setProgressBar(
-                R.id.case_battery_progress, 100, caseBattery?.level ?: 0, false
-            )
-            it.setViewVisibility(
-                R.id.case_charging_icon,
-                if (caseBattery?.status == BatteryStatus.CHARGING || caseBattery?.status == BatteryStatus.OPTIMIZED_CHARGING) View.VISIBLE else View.GONE
-            )
-
-            it.setViewVisibility(
-                R.id.phone_battery_widget_container,
-                if (widgetMobileBatteryEnabled) View.VISIBLE else View.GONE
-            )
-            if (widgetMobileBatteryEnabled) {
-                val batteryManager = getSystemService(BatteryManager::class.java)
-                val batteryLevel =
-                    batteryManager.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
-                val charging =
-                    batteryManager.getIntProperty(BatteryManager.BATTERY_PROPERTY_STATUS) == BatteryManager.BATTERY_STATUS_CHARGING
-                it.setTextViewText(
-                    R.id.phone_battery_widget, "$batteryLevel%"
-                )
-                it.setViewVisibility(
-                    R.id.phone_charging_icon, if (charging) View.VISIBLE else View.GONE
-                )
-                it.setProgressBar(
-                    R.id.phone_battery_progress, 100, batteryLevel, false
-                )
-            }
         }
-        appWidgetManager.updateAppWidget(widgetIds, remoteViews)
     }
 
     private fun processComponentStateChange(

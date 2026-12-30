@@ -78,7 +78,6 @@ import me.kavishdevar.librepods.BuildConfig
 import me.kavishdevar.librepods.R
 import me.kavishdevar.librepods.data.app.ColorStyle
 import me.kavishdevar.librepods.data.app.Design
-import me.kavishdevar.librepods.data.app.DesignSystem
 import me.kavishdevar.librepods.data.updates.UpdateItem
 import me.kavishdevar.librepods.data.updates.updates
 import me.kavishdevar.librepods.presentation.design.LibrePodsTheme
@@ -99,11 +98,9 @@ fun ReleaseNotesScreen(
     val bottomPadding = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
 
     val design = LocalDesign.current
-    val m3eEnabled = design.system == DesignSystem.Material
 
     LibrePodsTheme(
         design = Design(
-            system = DesignSystem.Material,
         )
     ) {
         Column(
@@ -122,7 +119,7 @@ fun ReleaseNotesScreen(
             )
 
             val versionName = BuildConfig.VERSION_NAME.removeSuffix("-debug").removeSuffix("-play")
-            val url = "https://github.com/kavishdevar/librepods/releases/v$versionName"
+            val url = "https://github.com/heycastawhat/extrapod/releases/v$versionName"
             val fullText = "${stringResource(R.string.version)} $versionName"
             val textColor = MaterialTheme.colorScheme.primary
 
@@ -378,7 +375,6 @@ fun ReleaseNotesScreen(
 fun ReleaseNotesScreenPreview() {
     LibrePodsTheme(
         design = Design(
-            system = DesignSystem.Material
         )
     ) {
         ReleaseNotesScreen(

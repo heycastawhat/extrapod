@@ -70,9 +70,9 @@ import me.kavishdevar.librepods.core.devices.AppleState
 import me.kavishdevar.librepods.core.devices.BaseCapability
 import me.kavishdevar.librepods.core.devices.ConnectionState
 import me.kavishdevar.librepods.core.devices.Device
-import me.kavishdevar.librepods.data.app.DesignSystem
-import me.kavishdevar.librepods.presentation.components.apple.NoiseControlSettings
-import me.kavishdevar.librepods.presentation.components.primitives.StyledIconButton
+import me.kavishdevar.librepods.presentation.components.apple.ListeningModePicker
+import me.kavishdevar.librepods.presentation.screens.apple.isOn
+import me.kavishdevar.librepods.presentation.screens.apple.listeningMode
 import me.kavishdevar.librepods.presentation.components.primitives.StyledList
 import me.kavishdevar.librepods.presentation.components.primitives.StyledListItem
 import me.kavishdevar.librepods.presentation.components.primitives.StyledListItemOrientation
@@ -118,32 +118,18 @@ fun DeviceListScreen(
         navigateBack = null,
         actionButtons = listOf(
             { hazeInput ->
-                if (design.system == DesignSystem.Material) {
-                    FilledTonalIconButton(
-                        onClick = navigateToAppSettings,
-                        modifier = Modifier
-                            .minimumInteractiveComponentSize()
-                            .size(IconButtonDefaults.mediumContainerSize(IconButtonDefaults.IconButtonWidthOption.Uniform)),
+                FilledTonalIconButton(
+                    onClick = navigateToAppSettings,
+                    modifier = Modifier
+                        .minimumInteractiveComponentSize()
+                        .size(IconButtonDefaults.mediumContainerSize(IconButtonDefaults.IconButtonWidthOption.Uniform)),
 
-                        ) {
-                        Icon(
-                            imageVector = Icons.Outlined.Settings,
-                            contentDescription = "settings",
-                            modifier = Modifier.size(IconButtonDefaults.mediumIconSize),
-                        )
-                    }
-                } else {
-                    StyledIconButton(
-                        onClick = navigateToAppSettings,
-                        hazeInput = hazeInput
                     ) {
-                        Icon(
-                            imageVector = LocalIcons.current.Settings,
-                            contentDescription = "Settings",
-                            tint = MaterialTheme.colorScheme.onBackground,
-                            modifier = Modifier.size(IconButtonDefaults.mediumIconSize)
-                        )
-                    }
+                    Icon(
+                        imageVector = Icons.Outlined.Settings,
+                        contentDescription = "settings",
+                        modifier = Modifier.size(IconButtonDefaults.mediumIconSize),
+                    )
                 }
             }
         )
@@ -162,33 +148,25 @@ fun DeviceListScreen(
                 val deviceMetadata by device.metadata.collectAsState()
 
                 fun ConnectionState.shape() =
-                    if (design.system == DesignSystem.Apple) {
-                        squirclePolygon
-                    } else {
-                        when (this) {
-                            ConnectionState.DISCONNECTED -> MaterialShapes.Circle.normalized()
-                            ConnectionState.CONNECTING -> MaterialShapes.SoftBurst.normalized()
-                            ConnectionState.CONNECTED -> MaterialShapes.SoftBurst.normalized()
-                            ConnectionState.DISCONNECTING -> MaterialShapes.Cookie4Sided.normalized()
-                            ConnectionState.AVAILABLE -> MaterialShapes.Cookie12Sided.normalized()
-                        }
+                    when (this) {
+                        ConnectionState.DISCONNECTED -> MaterialShapes.Circle.normalized()
+                        ConnectionState.CONNECTING -> MaterialShapes.SoftBurst.normalized()
+                        ConnectionState.CONNECTED -> MaterialShapes.SoftBurst.normalized()
+                        ConnectionState.DISCONNECTING -> MaterialShapes.Cookie4Sided.normalized()
+                        ConnectionState.AVAILABLE -> MaterialShapes.Cookie12Sided.normalized()
                     }
 
                 val connectingShapes = remember {
-                    if (design.system == DesignSystem.Apple) {
-                        listOf(squirclePolygon)
-                    } else {
-                        listOf(
-                            MaterialShapes.Cookie4Sided.normalized(),
-                            MaterialShapes.SoftBurst.normalized(),
-                            MaterialShapes.Cookie9Sided.normalized(),
-                            MaterialShapes.Pentagon.normalized(),
-                            MaterialShapes.Pill.normalized(),
-                            MaterialShapes.Sunny.normalized(),
-                            MaterialShapes.Cookie4Sided.normalized(),
-                            MaterialShapes.Oval.normalized(),
-                        )
-                    }
+                    listOf(
+                        MaterialShapes.Cookie4Sided.normalized(),
+                        MaterialShapes.SoftBurst.normalized(),
+                        MaterialShapes.Cookie9Sided.normalized(),
+                        MaterialShapes.Pentagon.normalized(),
+                        MaterialShapes.Pill.normalized(),
+                        MaterialShapes.Sunny.normalized(),
+                        MaterialShapes.Cookie4Sided.normalized(),
+                        MaterialShapes.Oval.normalized(),
+                    )
                 }
 
                 val connectingMorphs = remember {
@@ -214,16 +192,14 @@ fun DeviceListScreen(
                 val touchProgress = remember { Animatable(0f) }
 
                 LaunchedEffect(pressed) {
-                    if (design.system == DesignSystem.Material) {
-                        touchProgress.animateTo(
-                            targetValue = if (pressed) 1f else 0f,
-                            animationSpec = spring(
-                                dampingRatio = 0.6f,
-                                stiffness = 200f,
-                                visibilityThreshold = 0.1f
-                            )
+                    touchProgress.animateTo(
+                        targetValue = if (pressed) 1f else 0f,
+                        animationSpec = spring(
+                            dampingRatio = 0.6f,
+                            stiffness = 200f,
+                            visibilityThreshold = 0.1f
                         )
-                    }
+                    )
                 }
 
                 var currentMorphIndex by remember { mutableIntStateOf(0) }
@@ -415,16 +391,12 @@ fun DeviceListScreen(
                                             size.center - shapePath.getBounds().center
                                         )
 
-                                        val rotation = if (design.system == DesignSystem.Apple) {
-                                            45f
+                                        val rotation = if (connectionState == ConnectionState.CONNECTING) {
+                                            morphProgress.value * 90f +
+                                                morphRotationTarget +
+                                                globalRotation.value
                                         } else {
-                                            if (connectionState == ConnectionState.CONNECTING) {
-                                                morphProgress.value * 90f +
-                                                    morphRotationTarget +
-                                                    globalRotation.value
-                                            } else {
-                                                0f
-                                            }
+                                            0f
                                         }
 
                                         rotate(rotation) {
@@ -509,33 +481,25 @@ fun DeviceListScreen(
                                 val conversationAwarenessCapability = AirPodsSpecs.getSpec(deviceMetadata.model).baseCapabilities.contains(BaseCapability.CONVERSATION_AWARENESS)
                                 val hrmCapability = AirPodsSpecs.getSpec(deviceMetadata.model).baseCapabilities.contains(BaseCapability.HRM)
 
-                                if (conversationAwarenessCapability || hrmCapability) {
+                                if (listeningModeCapability || conversationAwarenessCapability || hrmCapability) {
                                     StyledList {
                                         if (listeningModeCapability) {
                                             styledListItem(
                                                 content = {
-                                                    NoiseControlSettings(
-                                                        modifier = Modifier.padding(vertical = 8.dp).height(64.dp),
-                                                        showOffListeningMode = deviceState.controlStates[ControlCommandIdentifier.LISTENING_MODE]?.get(0) == 1.toByte(),
-                                                        noiseControlModeValue = deviceState.controlStates[ControlCommandIdentifier.LISTENING_MODE]?.get(0)?.toInt() ?: 2,
-                                                        onNoiseControlModeChanged = { newMode ->
+                                                    ListeningModePicker(
+                                                        selected = deviceState.listeningMode,
+                                                        showOff = deviceState.isOn(ControlCommandIdentifier.ALLOW_OFF_OPTION),
+                                                        showAdaptive = BaseCapability.ADAPTIVE_AUDIO in AirPodsSpecs.getSpec(deviceMetadata.model).baseCapabilities,
+                                                        onSelect = { mode ->
                                                             CoroutineScope(Dispatchers.IO).launch {
                                                                 (device as AppleDevice).setControlCommand(
                                                                     ControlCommandIdentifier.LISTENING_MODE,
-                                                                    newMode.toByte()
+                                                                    mode.ordinal + 1
                                                                 )
                                                             }
                                                         },
-                                                        adaptiveStrength = deviceState.controlStates[ControlCommandIdentifier.AUTO_ANC_STRENGTH]?.get(0)?.toInt() ?: 50,
-                                                        onAdaptiveStrengthChanged = {
-                                                            CoroutineScope(Dispatchers.IO).launch {
-                                                                (device as AppleDevice).setControlCommand(
-                                                                    ControlCommandIdentifier.AUTO_ANC_STRENGTH,
-                                                                    it
-                                                                )
-                                                            }
-                                                        },
-                                                        showLabels = false
+                                                        modifier = Modifier.padding(vertical = 8.dp),
+                                                        compact = true
                                                     )
                                                 }
                                             )

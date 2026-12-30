@@ -57,8 +57,6 @@ class PrivacyPolicyActivity : ComponentActivity() {
 
             LibrePodsTheme(
                 design = Design(
-                    system = settings.designSystem,
-                    iconStyle = settings.iconStyle
                 ),
                 accessibilitySettings = settings.accessibilitySettings,
                 fontSettings = settings.fontSettings,

@@ -61,15 +61,12 @@ import kotlinx.coroutines.flow.debounce
 import me.kavishdevar.librepods.R
 import me.kavishdevar.librepods.data.app.ColorStyle
 import me.kavishdevar.librepods.data.app.Design
-import me.kavishdevar.librepods.data.app.DesignSystem
 import me.kavishdevar.librepods.presentation.components.primitives.StyledList
-import me.kavishdevar.librepods.presentation.components.primitives.StyledListItem
 import me.kavishdevar.librepods.presentation.components.primitives.StyledScaffold
 import me.kavishdevar.librepods.presentation.components.primitives.StyledSlider
 import me.kavishdevar.librepods.presentation.components.primitives.StyledToggle
 import me.kavishdevar.librepods.presentation.components.primitives.styledListItem
 import me.kavishdevar.librepods.presentation.design.LibrePodsTheme
-import me.kavishdevar.librepods.presentation.design.LocalDesign
 import me.kavishdevar.librepods.presentation.viewmodel.AppSettingsViewModel
 import kotlin.time.Duration.Companion.milliseconds
 
@@ -292,114 +289,51 @@ fun AppColorSettingsScreen(
                         }
                     }
 
-                    if (LocalDesign.current.system == DesignSystem.Material) {
-                        StyledList {
-                            styledListItem(
-                                content = {
-                                    HSLSliderRow(
-                                        label = stringResource(R.string.hue),
-                                        valueText = "${hue.toInt()}°",
-                                        value = hue,
-                                        valueRange = 0f..360f,
-                                        gradientColors = hueColors,
-                                        onValueChange = {
-                                            hue = it
-                                        }
-                                    )
-                                }
-                            )
-
-                            styledListItem(
-                                content = {
-                                    HSLSliderRow(
-                                        label = stringResource(R.string.saturation),
-                                        valueText = "${(saturation * 100).toInt()}%",
-                                        value = saturation,
-                                        valueRange = 0f..1f,
-                                        gradientColors = saturationColors,
-                                        onValueChange = {
-                                            saturation = it
-                                        }
-                                    )
-                                }
-                            )
-
-                            styledListItem(
-                                content = {
-                                    HSLSliderRow(
-                                        label = stringResource(R.string.lightness),
-                                        valueText = "${(lightness * 100).toInt()}%",
-                                        value = lightness,
-                                        valueRange = 0f..1f,
-                                        gradientColors = lightnessColors,
-                                        onValueChange = {
-                                            lightness = it
-                                        }
-                                    )
-                                }
-                            )
-                        }
-                    } else {
-                        Column(
-                            verticalArrangement = Arrangement.spacedBy(16.dp)
-                        ) {
-                            StyledListItem(
-                                onClick = null,
-                                title = stringResource(R.string.hue),
-                                content = @Composable {
-                                    Box(
-                                        modifier = Modifier.padding(vertical = 16.dp)
-                                    ) {
-                                        HSLSlider(
-                                            value = hue,
-                                            valueRange = 0f..360f,
-                                            gradientColors = hueColors,
-                                            onValueChange = {
-                                                hue = it
-                                            }
-                                        )
+                    StyledList {
+                        styledListItem(
+                            content = {
+                                HSLSliderRow(
+                                    label = stringResource(R.string.hue),
+                                    valueText = "${hue.toInt()}°",
+                                    value = hue,
+                                    valueRange = 0f..360f,
+                                    gradientColors = hueColors,
+                                    onValueChange = {
+                                        hue = it
                                     }
-                                },
-                            )
+                                )
+                            }
+                        )
 
-                            StyledListItem(
-                                onClick = null,
-                                title = stringResource(R.string.saturation),
-                                content = @Composable {
-                                    Box(
-                                        modifier = Modifier.padding(vertical = 16.dp)
-                                    ) {
-                                        HSLSlider(
-                                            value = saturation,
-                                            valueRange = 0f..1f,
-                                            gradientColors = saturationColors,
-                                            onValueChange = {
-                                                saturation = it
-                                            }
-                                        )
+                        styledListItem(
+                            content = {
+                                HSLSliderRow(
+                                    label = stringResource(R.string.saturation),
+                                    valueText = "${(saturation * 100).toInt()}%",
+                                    value = saturation,
+                                    valueRange = 0f..1f,
+                                    gradientColors = saturationColors,
+                                    onValueChange = {
+                                        saturation = it
                                     }
-                                },
-                            )
+                                )
+                            }
+                        )
 
-                            StyledListItem(
-                                onClick = null,
-                                title = stringResource(R.string.lightness),
-                                content = @Composable {
-                                    Box(
-                                        modifier = Modifier.padding(vertical = 16.dp)
-                                    ) {
-                                        HSLSlider(
-                                            value = lightness,
-                                            valueRange = 0f..1f,
-                                            gradientColors = lightnessColors,
-                                            onValueChange = {
-                                                lightness = it
-                                            }
-                                        )
+                        styledListItem(
+                            content = {
+                                HSLSliderRow(
+                                    label = stringResource(R.string.lightness),
+                                    valueText = "${(lightness * 100).toInt()}%",
+                                    value = lightness,
+                                    valueRange = 0f..1f,
+                                    gradientColors = lightnessColors,
+                                    onValueChange = {
+                                        lightness = it
                                     }
-                                },
-                            )
-                        }
+                                )
+                            }
+                        )
                     }
 
                     StyledSlider(
@@ -589,7 +523,6 @@ fun AppColorSettingsScreenPreview() {
 
     LibrePodsTheme(
         design = Design(
-            system = DesignSystem.Apple,
             colorStyle = colorStyle.value,
             overrideMaterialColor = color.value,
             paletteStyle = paletteStyle.value,

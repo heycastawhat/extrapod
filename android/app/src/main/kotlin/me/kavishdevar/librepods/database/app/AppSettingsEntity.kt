@@ -24,11 +24,12 @@ data class AppSettingsEntity(
 
     @ColumnInfo(defaultValue = "System")
     val nightMode: NightTheme = NightTheme.System,
+    // Unused since the iOS style was removed, like iconStyle; kept so the schema still matches upstream's.
     @ColumnInfo(defaultValue = "Material")
     val designSystem: DesignSystem = DesignSystem.Material,
 
     @ColumnInfo(defaultValue = "Default")
-    val colorStyle: ColorStyle = ColorStyle.Default,
+    val colorStyle: ColorStyle = ColorStyle.Wallpaper,
 
     @ColumnInfo(defaultValue = "TonalSpot")
     val paletteStyle: PaletteStyle = PaletteStyle.TonalSpot,
