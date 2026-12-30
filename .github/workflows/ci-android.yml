@@ -47,6 +47,9 @@ jobs:
           RELEASE_KEY_PASSWORD=$PASSWORD
           EOF
 
+      # The runner's preaccepted licences don't cover our NDK version
+      - run: (yes || true) | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
+
       - run: ./gradlew :app:testFossDebugUnitTest :app:assembleFossDebug
 
       - uses: actions/upload-artifact@v7
