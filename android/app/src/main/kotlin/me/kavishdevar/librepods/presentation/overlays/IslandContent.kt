@@ -193,11 +193,6 @@ fun IslandContent(
         }
     }
 
-    val listeningModeControlHeight = with(density) { if (islandSettings.showListeningModeControl) 72.dp.toPx() else 0f }
-
-    val bottomAlign = islandSettings.expandedHeight - listeningModeControlHeight > 200f &&
-        islandSettings.offsetY < 150f
-
     val animationCoroutineScope = rememberCoroutineScope()
 
     Box(
@@ -286,7 +281,7 @@ fun IslandContent(
                             }
                         )
                     },
-                verticalAlignment = if (bottomAlign && islandState == IslandState.EXPANDED) Alignment.Bottom else Alignment.CenterVertically,
+                verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
                 val useMonochrome = when (islandState) {

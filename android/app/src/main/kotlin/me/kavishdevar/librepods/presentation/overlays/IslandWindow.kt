@@ -25,6 +25,7 @@ import android.os.Looper
 import android.util.Log
 import android.view.Gravity
 import android.view.View
+import android.view.WindowInsets
 import android.view.WindowManager
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.getValue
@@ -129,7 +130,7 @@ class IslandWindow(
 
         setupComposeView()
 
-        if (composeView?.parent == null) {
+        if (islandState != IslandState.CLOSE) {
             val params = createLayoutParams(islandState)
             try {
                 lifecycleOwner?.start()
@@ -223,6 +224,8 @@ class IslandWindow(
             setupComposeView()
         }
 
+        islandState = forcedState?: if (appSettings.islandSettings.enableExpanded) IslandState.EXPANDED else IslandState.COMPACT
+
         if (composeView?.parent == null) {
             val params = createLayoutParams(islandState)
             try {
@@ -232,15 +235,16 @@ class IslandWindow(
             } catch (e: Exception) {
                 Log.e("IslandWindow", "Error adding overlay view: $e")
             }
+        } else {
+            updateWindowParams(islandState)
         }
-
-        islandState = forcedState?: if (appSettings.islandSettings.enableExpanded) IslandState.EXPANDED else IslandState.COMPACT
 
         if (!keepOpen) resetTimer()
     }
 
     private fun updateWindowParams(state: IslandState) {
-        if (composeView?.parent != null) {
+        // While closing, the window keeps its size so the shrinking content isn't cut off
+        if (composeView?.parent != null && state != IslandState.CLOSE) {
             val params = createLayoutParams(state)
             windowManager.updateViewLayout(composeView, params)
         }
@@ -252,7 +256,11 @@ class IslandWindow(
         } else {
             WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY
         }
+        val statusBarHeight = windowManager.currentWindowMetrics.windowInsets
+            .getInsetsIgnoringVisibility(WindowInsets.Type.statusBars()).top
+
         return WindowManager.LayoutParams(
+            // WRAP_CONTENT windows are capped at 320dp, which is narrower than the expanded island
             if (state == IslandState.EXPANDED) appSettings.islandSettings.expandedWidth.toInt()
             else WindowManager.LayoutParams.WRAP_CONTENT,
             WindowManager.LayoutParams.WRAP_CONTENT,
@@ -265,7 +273,8 @@ class IslandWindow(
         ).apply {
             gravity = Gravity.TOP or Gravity.CENTER_HORIZONTAL
             x = appSettings.islandSettings.offsetX.roundToInt()
-            y = appSettings.islandSettings.offsetY.roundToInt()
+            y = appSettings.islandSettings.offsetY.roundToInt() +
+                if (state == IslandState.EXPANDED) statusBarHeight else 0
 
             layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
         }

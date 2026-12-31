@@ -14,6 +14,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import android.view.WindowManager
+import me.kavishdevar.librepods.database.app.AppSettingsEntity
+import me.kavishdevar.librepods.presentation.overlays.IslandWindow
+import org.robolectric.shadow.api.Shadow
+import org.robolectric.shadows.ShadowWindowManagerImpl
 import me.kavishdevar.librepods.core.devices.NoiseControlMode
 import me.kavishdevar.librepods.data.app.FontSettings
 import me.kavishdevar.librepods.data.app.IslandSettings
@@ -210,5 +215,14 @@ class DeviceScreenshotTest {
                 assertEquals(id, intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, -1))
             }
         }
+    }
+
+    @Test fun island_window_fits_its_content() {
+        val context = RuntimeEnvironment.getApplication()
+        val settings = AppSettingsEntity()
+        IslandWindow(context, settings).show(keepOpen = true)
+
+        val windows = Shadow.extract<ShadowWindowManagerImpl>(context.getSystemService(WindowManager::class.java)).views
+        assertEquals(settings.islandSettings.expandedWidth.toInt(), windows.single().layoutParams.width)
     }
 }
