@@ -1,0 +1,47 @@
+name: Release
+
+# Publishes the APK the Android workflow already built and tested for the tagged commit
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  actions: read
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check the tag matches version.properties
+        run: |
+          . android/version.properties
+          version=$major.$minor.$patch
+          [ "$stage" = stable ] || version=$version-$stage.$build
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Tag is $GITHUB_REF_NAME but version.properties says v$version"
+            exit 1
+          fi
+
+      - name: Get the tested APK
+        run: |
+          for _ in 1 2 3 4 5 6; do
+            run=$(gh run list --workflow ci-android.yml --commit "$GITHUB_SHA" --event push --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+            [ -n "$run" ] && break
+            sleep 10
+          done
+          if [ -z "$run" ]; then
+            echo "::error::No Android build for this commit. Push it to a branch first."
+            exit 1
+          fi
+          gh run watch "$run" --exit-status --interval 15 > /dev/null
+          gh run download "$run" --name tap-apk
+          mv app-foss-debug.apk tap.apk
+
+      - run: gh release create "$GITHUB_REF_NAME" tap.apk --verify-tag --title "Tap ${GITHUB_REF_NAME#v}" --generate-notes

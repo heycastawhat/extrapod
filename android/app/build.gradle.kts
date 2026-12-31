@@ -81,6 +81,9 @@ android {
         targetSdk = 37
         versionCode = appVersionCode
         versionName = appVersionName
+        ndk {
+            abiFilters += "arm64-v8a"
+        }
     }
     buildTypes {
         release {

@@ -3,7 +3,6 @@ name: Android
 on:
   push:
     branches: ['**']
-    tags: ['v*']
     paths:
       - 'android/**'
       - '.github/workflows/ci-android.yml'
@@ -33,6 +32,8 @@ jobs:
           distribution: zulu
           java-version: 21
       - uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-read-only: false # by default only main saves the cache
 
       # Pull requests from forks can't read secrets, so they get a throwaway debug key
       - name: Set up signing
@@ -52,15 +53,6 @@ jobs:
       # The runner's preaccepted licences don't cover our NDK version
       - run: (yes || true) | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
 
-      - name: Check the tag matches version.properties
-        if: github.ref_type == 'tag'
-        run: |
-          version=$(./gradlew -q printAppVersion | sed -n 's/^VERSION_NAME=//p')
-          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
-            echo "::error::Tag is $GITHUB_REF_NAME but version.properties says v$version"
-            exit 1
-          fi
-
       - run: ./gradlew :app:testFossDebugUnitTest :app:assembleFossDebug
 
       - uses: actions/upload-artifact@v7
@@ -74,20 +66,3 @@ jobs:
         with:
           name: screenshots
           path: android/app/build/screenshots
-
-  release:
-    if: github.ref_type == 'tag'
-    needs: build
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/download-artifact@v8
-        with:
-          name: tap-apk
-      - run: |
-          mv app-foss-debug.apk tap.apk
-          gh release create "$GITHUB_REF_NAME" tap.apk --verify-tag --title "Tap ${GITHUB_REF_NAME#v}" --generate-notes
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
