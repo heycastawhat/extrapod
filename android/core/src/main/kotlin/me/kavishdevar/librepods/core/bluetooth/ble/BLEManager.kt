@@ -66,13 +66,10 @@ class BLEManager(
     private val lastSeenMap = mutableMapOf<MacAddress, Long>()
     private var connectionTimeoutJob: Job? = null
 
-    init {
-        startTimeoutChecker()
-    }
-
     private val timeoutDuration = 5.seconds
 
     private fun startTimeoutChecker() {
+        connectionTimeoutJob?.cancel()
         connectionTimeoutJob = scope.launch {
             while (isActive) {
                 delay(timeoutDuration / 2)
@@ -108,7 +105,13 @@ class BLEManager(
         }
     }
 
+    fun restart() {
+        stop()
+        start()
+    }
+
     fun start() {
+        startTimeoutChecker()
         val bleScanner = bluetoothAdapter?.bluetoothLeScanner
         if (bleScanner == null) {
             Log.w(TAG, "error starting BLE scanner: not available")
@@ -188,15 +191,13 @@ class BLEManager(
     }
 
     fun updateScanMode(scanMode: Int) {
-        stop()
         this.scanMode = scanMode
-        start()
+        restart()
     }
 
     fun updateReportDelay(reportDelay: Long) {
-        stop()
         this.reportDelay = reportDelay
-        start()
+        restart()
     }
 
     private fun processScanResult(result: ScanResult) {

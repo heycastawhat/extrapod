@@ -1,6 +1,5 @@
 package me.kavishdevar.librepods.presentation.screens.onboarding
 
-import android.content.Intent
 import android.provider.Settings
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
@@ -39,7 +38,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.core.net.toUri
 import androidx.health.connect.client.permission.HealthPermission
 import androidx.health.connect.client.records.HeartRateRecord
 import androidx.lifecycle.Lifecycle
@@ -48,6 +46,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.google.accompanist.permissions.isGranted
 import com.google.accompanist.permissions.rememberMultiplePermissionsState
 import com.google.accompanist.permissions.rememberPermissionState
+import me.kavishdevar.librepods.presentation.components.common.openOverlayPermission
 import me.kavishdevar.librepods.R
 import me.kavishdevar.librepods.presentation.components.primitives.StyledList
 import me.kavishdevar.librepods.presentation.components.primitives.StyledListItem
@@ -70,13 +69,7 @@ fun PermissionsPage(
         HealthPermission.getWritePermission(HeartRateRecord::class)
     ) {
         if (grantingAll) {
-            if (!canDrawOverlays.value) {
-                val intent = Intent(
-                    Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                    "package:${context.packageName}".toUri()
-                )
-                context.startActivity(intent)
-            }
+            if (!canDrawOverlays.value) context.openOverlayPermission()
         }
     }
 
@@ -88,7 +81,7 @@ fun PermissionsPage(
     ) {
         if (grantingAll) {
             if (!healthPermissions.status.isGranted) healthPermissions.launchPermissionRequest()
-            else if (!canDrawOverlays.value) canDrawOverlays.value = Settings.canDrawOverlays(context)
+            else if (!canDrawOverlays.value) context.openOverlayPermission()
         }
     }
 
@@ -97,7 +90,7 @@ fun PermissionsPage(
         if (grantingAll) {
             if (!phonePermissionState.allPermissionsGranted) phonePermissionState.launchMultiplePermissionRequest()
             else if (!healthPermissions.status.isGranted) healthPermissions.launchPermissionRequest()
-            else if (!canDrawOverlays.value) canDrawOverlays.value = Settings.canDrawOverlays(context)
+            else if (!canDrawOverlays.value) context.openOverlayPermission()
         }
     }
 
@@ -114,7 +107,7 @@ fun PermissionsPage(
             if (!notificationPermissionState.status.isGranted) notificationPermissionState.launchPermissionRequest()
             else if (!phonePermissionState.allPermissionsGranted) phonePermissionState.launchMultiplePermissionRequest()
             else if (!healthPermissions.status.isGranted) healthPermissions.launchPermissionRequest()
-            else if (!canDrawOverlays.value) canDrawOverlays.value = Settings.canDrawOverlays(context)
+            else if (!canDrawOverlays.value) context.openOverlayPermission()
         }
     }
 
@@ -308,11 +301,7 @@ fun PermissionsPage(
                 onClick = if (!canDrawOverlays.value) {
                     {
                         grantingAll = false
-                        val intent = Intent(
-                            Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                            "package:${context.packageName}".toUri()
-                        )
-                        context.startActivity(intent)
+                        context.openOverlayPermission()
                     }
                 } else null,
                 supportingText = stringResource(R.string.permission_description_overlay),
@@ -363,8 +352,7 @@ fun PermissionsPage(
                         if (!bluetoothPermissionsState.allPermissionsGranted) bluetoothPermissionsState.launchMultiplePermissionRequest()
                         else if (!notificationPermissionState.status.isGranted) notificationPermissionState.launchPermissionRequest()
                         else if (!phonePermissionState.allPermissionsGranted) phonePermissionState.launchMultiplePermissionRequest()
-                        else if (!canDrawOverlays.value) canDrawOverlays.value =
-                            Settings.canDrawOverlays(context)
+                        else if (!canDrawOverlays.value) context.openOverlayPermission()
                     },
                     modifier = Modifier
                         .height(IconButtonDefaults.mediumContainerSize(IconButtonDefaults.IconButtonWidthOption.Narrow).height)

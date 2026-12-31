@@ -466,4 +466,6 @@
     <string name="charging">Charging</string>
     <string name="based_on_librepods">Based on LibrePods</string>
     <string name="based_on_librepods_description">Free and open source, by Kavish Devar and contributors. Tap is a separate project, so please don\'t send them its bugs.</string>
+    <string name="popups_blocked">Popups are blocked</string>
+    <string name="popups_blocked_description">Tap to let Tap display over other apps.</string>
 </resources>

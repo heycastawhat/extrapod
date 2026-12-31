@@ -32,6 +32,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import me.kavishdevar.librepods.R
+import me.kavishdevar.librepods.presentation.components.common.OverlayPermissionItem
 import me.kavishdevar.librepods.presentation.components.primitives.StyledListItem
 import me.kavishdevar.librepods.presentation.components.primitives.StyledListItemOrientation
 import me.kavishdevar.librepods.presentation.components.primitives.StyledScaffold
@@ -50,18 +51,18 @@ fun OverlaySettingsRoute(
         navigateBack = navigateBack,
         navigateToAppSettings = navigateToAppSettings,
         islandEnabled = uiState.settings.showIslandPopup,
-        onIslandEnabledChanged = {
+        onIslandEnabledChanged = { enabled ->
             viewModel.updateSettings {
                 it.copy(
-                    showIslandPopup = it.showIslandPopup
+                    showIslandPopup = enabled
                 )
             }
         },
         proxCardEnabled = uiState.settings.showBottomSheetPopup,
-        onProxCardEnabledChanged = {
+        onProxCardEnabledChanged = { enabled ->
             viewModel.updateSettings {
                 it.copy(
-                    showBottomSheetPopup = it.showBottomSheetPopup
+                    showBottomSheetPopup = enabled
                 )
             }
         }
@@ -89,6 +90,8 @@ fun OverlaySettingsScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             Spacer(modifier = Modifier.height(topPadding))
+
+            OverlayPermissionItem()
 
             StyledToggle(
                 label = stringResource(R.string.island_popup),

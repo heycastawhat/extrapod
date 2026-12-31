@@ -20,6 +20,7 @@ package me.kavishdevar.librepods.presentation.screens.apple
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.PaddingValues
@@ -76,6 +77,7 @@ import me.kavishdevar.librepods.presentation.components.apple.DeviceHero
 import me.kavishdevar.librepods.presentation.components.apple.ListeningModePicker
 import me.kavishdevar.librepods.presentation.components.apple.QuickToggle
 import me.kavishdevar.librepods.presentation.components.apple.QuickToggles
+import me.kavishdevar.librepods.presentation.components.common.OverlayPermissionItem
 import me.kavishdevar.librepods.presentation.components.primitives.StyledList
 import me.kavishdevar.librepods.presentation.components.primitives.StyledListItemOrientation
 import me.kavishdevar.librepods.presentation.components.primitives.StyledListScope
@@ -157,7 +159,10 @@ fun AppleSettingsScreen(
             verticalArrangement = Arrangement.spacedBy(24.dp)
         ) {
             item(key = "hero") {
-                DeviceHero(state.battery, spec.primaryImageRes, spec.caseImageRes)
+                Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
+                    DeviceHero(state.battery, spec.primaryImageRes, spec.caseImageRes)
+                    OverlayPermissionItem()
+                }
             }
 
             if (BaseCapability.LISTENING_MODE in capabilities) {
