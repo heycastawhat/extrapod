@@ -34,15 +34,6 @@ jobs:
           java-version: 21
       - uses: gradle/actions/setup-gradle@v6
 
-      - name: Check the tag matches version.properties
-        if: github.ref_type == 'tag'
-        run: |
-          version=$(./gradlew -q printAppVersion | sed -n 's/^VERSION_NAME=//p')
-          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
-            echo "::error::Tag is $GITHUB_REF_NAME but version.properties says v$version"
-            exit 1
-          fi
-
       # Pull requests from forks can't read secrets, so they get a throwaway debug key
       - name: Set up signing
         env:
@@ -60,6 +51,15 @@ jobs:
 
       # The runner's preaccepted licences don't cover our NDK version
       - run: (yes || true) | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null
+
+      - name: Check the tag matches version.properties
+        if: github.ref_type == 'tag'
+        run: |
+          version=$(./gradlew -q printAppVersion | sed -n 's/^VERSION_NAME=//p')
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Tag is $GITHUB_REF_NAME but version.properties says v$version"
+            exit 1
+          fi
 
       - run: ./gradlew :app:testFossDebugUnitTest :app:assembleFossDebug
 
