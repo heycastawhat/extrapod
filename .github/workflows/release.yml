@@ -32,15 +32,15 @@ jobs:
       - name: Get the tested APK
         run: |
           for _ in 1 2 3 4 5 6; do
-            run=$(gh run list --workflow ci-android.yml --commit "$GITHUB_SHA" --event push --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+            run=$(gh run list --workflow ci-android.yml --commit "$GITHUB_SHA" --event push --json databaseId,conclusion --jq 'map(select(.conclusion | IN("", "success")))[0].databaseId // empty')
             [ -n "$run" ] && break
             sleep 10
           done
           if [ -z "$run" ]; then
-            echo "::error::No Android build for this commit. Push it to a branch first."
+            echo "::error::No passing or running Android build for this commit. Push it to a branch first."
             exit 1
           fi
-          gh run watch "$run" --exit-status --interval 15 > /dev/null
+          gh run watch "$run" --exit-status --interval 15 > /dev/null || { echo "::error::The Android build failed"; exit 1; }
           gh run download "$run" --name tap-apk
           mv app-foss-debug.apk tap.apk
 
